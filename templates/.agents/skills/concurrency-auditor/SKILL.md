@@ -14,17 +14,19 @@ This skill investigates concurrent, asynchronous, and multi-threaded logic. It e
    - Java: Inspect state variables across `@Service`, `@Component`, and scheduled jobs. Ensure classes are stateless or utilize atomic references (`AtomicInteger`, `ConcurrentHashMap`).
    - Node / TypeScript: Inspect global singletons and event loops. Detect unbounded concurrency (`Promise.all` over unthrottled collections) and apply chunking or worker pools (e.g., `p-limit`).
    - Python: Audit `asyncio` loops, thread pools, and shared queues.
+   - Go: Audit shared maps and structs accessed across goroutines; require `sync.Mutex`/`sync.RWMutex`, `sync.Map`, or channel ownership, forbid copying mutexes by value, and require `go test -race ./...`.
 
 2. **Locking & Deadlock Prevention**:
    - Verify consistent lock acquisition ordering across nested synchronized blocks or mutexes.
-   - Forbid indefinite blocking; require timeouts on all locks and network waits.
+   - Forbid indefinite blocking; require timeouts on all locks and network waits (in Go, forbid `http.DefaultClient` and require explicit `http.Client{Timeout: ...}` and `context.WithTimeout`).
 
 3. **Resource Leak Detection**:
-   - Verify that all opened database connections, sockets, file descriptors, and child processes are wrapped in `try-with-resources` (Java), `try...finally` (Node/TypeScript), or context managers (Python).
+   - Verify that all opened database connections, sockets, file descriptors, and child processes are wrapped in `try-with-resources` (Java), `try...finally` (Node/TypeScript), context managers (Python), or `defer` cleanup (`defer resp.Body.Close()`, `defer rows.Close()`, `defer cancel()`) in Go.
 
 4. **Thread Pool & Executor Hygiene**:
    - Verify named thread factories for diagnostic visibility.
    - Enforce explicit shutdown hooks and queue capacity caps to prevent `OutOfMemoryError`.
+   - In Go, verify every spawned `go func()` has a deterministic exit path via `ctx.Done()` or channel closure (no leaked fire-and-forget goroutines); prefer `errgroup.WithContext` or `sync.WaitGroup`.
 
 ## Quality Gate & Verification Checklist
 - [ ] Zero unmanaged shared mutable state in singleton beans.

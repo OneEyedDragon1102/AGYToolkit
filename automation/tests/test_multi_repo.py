@@ -53,10 +53,15 @@ class TestMultiRepo(unittest.TestCase):
         self.temp_dir.cleanup()
 
     def test_detect_repo_stack(self):
-        """Verify stack detection across Spring Boot, Node-TS, Python, and generic."""
+        """Verify stack detection across Spring Boot, Node-TS, Python, Go, and generic."""
         self.assertEqual(detect_repo_stack(self.be_dir), "spring-boot")
         self.assertEqual(detect_repo_stack(self.fe_dir), "node-ts")
         self.assertEqual(detect_repo_stack(self.docs_dir), "python")
+
+        go_dir = self.ws_root / "billing-go"
+        go_dir.mkdir()
+        (go_dir / "go.mod").write_text("module example.com/billing\n\ngo 1.23\n", encoding="utf-8")
+        self.assertEqual(detect_repo_stack(go_dir), "go")
 
         empty_dir = self.ws_root / "empty-dir"
         empty_dir.mkdir()

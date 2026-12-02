@@ -14,9 +14,10 @@ This skill measures and validates test coverage across the workspace. It enforce
    - Java / Spring Boot: Execute JaCoCo coverage runner (`mvn clean test jacoco:report`).
    - Node / TypeScript: Execute Vitest/Jest coverage (`npm test -- --coverage` or `npx vitest run --coverage`).
    - Python: Execute pytest-cov (`.venv/bin/python -m pytest --cov=src`).
+   - Go: Execute race-enabled coverage (`go test -race -coverprofile=coverage.out ./...` and `go tool cover -func=coverage.out`).
 
 2. **Metric Extraction & Analysis**:
-   - Extract Line Coverage % and Branch Coverage % from generated reports (`jacoco.xml`, `coverage-summary.json`, `.coverage`).
+   - Extract Line Coverage % and Branch Coverage % from generated reports (`jacoco.xml`, `coverage-summary.json`, `.coverage`, `coverage.out`).
    - Identify uncovered blocks, unexercised error branches, and untested exception handlers.
 
 3. **Coverage Deficit Remediation**:

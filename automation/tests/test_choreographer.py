@@ -50,6 +50,8 @@ class TestChoreographer(unittest.TestCase):
         self.assertEqual(resolve_role_for_stack("stack-engineer", "node-ts"), "node-ts-engineer")
         self.assertEqual(resolve_role_for_stack("stack-engineer", "typescript"), "node-ts-engineer")
         self.assertEqual(resolve_role_for_stack("stack-engineer", "python"), "python-automation-lead")
+        self.assertEqual(resolve_role_for_stack("stack-engineer", "go"), "go-engineer")
+        self.assertEqual(resolve_role_for_stack("stack-engineer", "golang"), "go-engineer")
         self.assertEqual(resolve_role_for_stack("stack-engineer", None), "stack-engineer")
         self.assertEqual(resolve_role_for_stack("code-reviewer", "node-ts"), "code-reviewer")
 

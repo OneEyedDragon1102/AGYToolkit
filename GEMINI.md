@@ -7,6 +7,7 @@ Welcome to **AGYToolkit**. This repository is the Sovereign Multi-Agent AI Devel
 * **Managed Project Development (Core Applications)**:
   - **Node.js / TypeScript**: MCP servers, Puppeteer automation, Fastify/Express sidecars.
   - **Java Spring Boot**: Enterprise backend services, quant trading pipelines, scheduled engines.
+  - **Go (Golang)**: Clean Architecture microservices, HTTP APIs, concurrent workers, CLI tools.
 * **Testing & Framework Automation**:
   - **Python 3.12**: Verification test suites, diagnostic CLI, and computer vision harnesses.
   - **PowerShell 7+ / Bash**: Cross-platform lifecycle hooks and quality gate scripts.
@@ -23,6 +24,7 @@ Every contributor and agent working in this repository MUST strictly follow thes
    - Use dedicated virtual environments/sandboxes:
      - Node: isolated `npm test` or mock runner.
      - Java Spring Boot: isolated Maven builds (`mvn test`).
+     - Go: race-enabled isolated test suite (`go test -race -cover ./...`).
      - Python: dedicated `.venv` and test sandbox (`unittest`).
      - Subagents: AGY workspace isolation (`Workspace: 'branch'` or `'share'`).
    - All tests in the relevant test suites must pass cleanly with 80%+ test coverage.

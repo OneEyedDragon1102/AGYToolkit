@@ -177,6 +177,8 @@ def detect_repo_stack(repo_path: Path) -> str:
         return "node-ts"
     if (repo_path / "pyproject.toml").exists() or (repo_path / "requirements.txt").exists():
         return "python"
+    if (repo_path / "go.mod").exists():
+        return "go"
     return "generic"
 
 
@@ -199,10 +201,11 @@ def init_workspace_manifest(
             or (item / "pom.xml").exists()
             or (item / "package.json").exists()
             or (item / "pyproject.toml").exists()
+            or (item / "go.mod").exists()
         )
         if is_repo:
             stack = detect_repo_stack(item)
-            role = "backend" if "service" in item.name or stack == "spring-boot" else "frontend"
+            role = "backend" if "service" in item.name or stack in ("spring-boot", "go") else "frontend"
             rel_path = item.name
             members.append(
                 {

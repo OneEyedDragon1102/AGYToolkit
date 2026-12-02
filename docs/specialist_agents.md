@@ -2,9 +2,9 @@
 
 ## Overview
 
-AGYToolkit employs a governed matrix of **15 Universal Specialist Subagents**. Each agent operates under the Single Responsibility Principle (SRP) to eliminate hallucination, enforce architectural non-negotiables, and guarantee deterministic handoffs across the software development life cycle.
+AGYToolkit employs a governed matrix of **16 Universal Specialist Subagents**. Each agent operates under the Single Responsibility Principle (SRP) to eliminate hallucination, enforce architectural non-negotiables, and guarantee deterministic handoffs across the software development life cycle.
 
-The agent matrix is domain-agnostic: whether building enterprise Java services, Node.js MCP tools, Python automation pipelines, or modern web interfaces, these 15 personas govern the entire SDLC.
+The agent matrix is domain-agnostic: whether building enterprise Java services, Go microservices, Node.js MCP tools, Python automation pipelines, or modern web interfaces, these 16 personas govern the entire SDLC.
 
 ---
 
@@ -17,6 +17,7 @@ The agent matrix is domain-agnostic: whether building enterprise Java services, 
 | `spring-boot-engineer` | Java 23 & Spring Boot Lead | `branch` | Yes | No | No |
 | `node-ts-engineer` | Node.js & TypeScript Lead | `branch` | Yes | No | Yes |
 | `python-automation-lead` | Python Automation Specialist | `branch` | Yes | No | No |
+| `go-engineer` | Go Backend Specialist | `branch` | Yes | No | Yes |
 | `frontend-ui-engineer` | Frontend & Web UI Specialist | `branch` | Yes | No | Yes |
 | `database-architect` | Database & Persistence Specialist | `branch` | Yes | No | No |
 | `tdd-specialist` | Test-Driven Development Lead | `branch` | Yes | No | No |
@@ -106,3 +107,8 @@ The agent matrix is domain-agnostic: whether building enterprise Java services, 
 - **Mandate**: Manages third-party libraries, license compliance, version pinning, and minimal footprint.
 - **Constraints**: Rejects unapproved dependencies; checks for known security advisories.
 - **DoD**: Dependency manifests updated, lockfiles in sync, zero unlicensed dependencies.
+
+### 16. `go-engineer`
+- **Mandate**: Develops idiomatic Go 1.23+ microservices, HTTP APIs, concurrent workers, and CLI tools.
+- **Constraints**: Clean `cmd/` + `internal/` boundaries, `context.Context` first arg, explicit `%w` error wrapping, bounded timeouts, and race safety.
+- **DoD**: `gofmt` clean, `go vet ./...` clean, `go test -race -coverprofile=coverage.out ./...` passes with >=80% coverage.

@@ -1,6 +1,6 @@
 """AGYToolkit Skills Catalog Metadata.
 
-Defines the 29 progressive SDLC skills organized across 5 engineering tracks.
+Defines the 31 progressive SDLC skills organized across 5 engineering tracks.
 """
 
 SKILL_TRACKS = {
@@ -17,7 +17,9 @@ SKILL_TRACKS = {
         ("tdd-spring-boot", "Red-Green-Refactor TDD for Java 23 / Spring Boot"),
         ("tdd-node-ts", "Red-Green-Refactor TDD for Node.js / TypeScript"),
         ("tdd-python", "Isolated Python 3.12 TDD in virtual environments"),
+        ("tdd-go", "Table-driven Go TDD with race detector and httptest"),
         ("spring-service-generator", "Generates Hexagonal Architecture Spring Boot services"),
+        ("go-service-generator", "Generates idiomatic Clean Architecture Go services"),
         ("node-mcp-builder", "Builds MCP servers and tools using TypeScript SDK"),
         ("ui-component-builder", "Builds accessible, responsive UI components"),
         ("refactor-cleaner", "Structural refactoring and modularization (<600 lines)"),

@@ -16,8 +16,8 @@
 flowchart TD
     subgraph AntigravityEngine [The Antigravity Orchestrator]
         LeadOrchestrator[Primary Lead Orchestrator: Master Conductor]
-        SpecialistMatrix[15 Governed Specialist Subagents]
-        SkillsCatalog[29 Progressive SDLC Skills Library]
+        SpecialistMatrix[16 Governed Specialist Subagents]
+        SkillsCatalog[31 Progressive SDLC Skills Library]
         HooksEngine[Deterministic Lifecycle Hooks Engine]
     end
 
@@ -34,6 +34,7 @@ flowchart TD
         HexagonalBackend[Java 23 / Spring Boot 3.3+ Hexagonal Domain Services]
         CleanNode[Node.js / TypeScript Clean Architecture Microservices]
         FastApiServices[Python 3.12+ Async FastAPI Services]
+        GoServices[Go 1.23+ Clean HTTP Microservices]
         PolyglotHarness[Polyglot Multi-Service & Distributed Enterprise Systems]
     end
 
@@ -53,25 +54,26 @@ flowchart TD
 
 ## 3. The 9 Core Governance Pillars
 
-### Pillar 1: Universal 15 Specialist Subagents Matrix
+### Pillar 1: Universal 16 Specialist Subagents Matrix
 Operates under the Single Responsibility Principle with strict handoff boundaries:
 1. `orchestrator`: Master Project Conductor and sole human interface.
 2. `planner-architect`: System design, ADRs, domain models, and API contracts.
 3. `spring-boot-engineer`: Java 23 / Spring Boot 3.3+ Hexagonal domain services.
 4. `node-ts-engineer`: Node.js / TypeScript microservices and MCP sidecars.
 5. `python-automation-lead`: Python 3.12 async services, CLI, and test harnesses.
-6. `frontend-ui-engineer`: Modern responsive UI components and frontend state.
-7. `database-architect`: Relational schemas, Flyway migrations, and indexing.
-8. `tdd-specialist`: Test-Driven Development harnesses and Testcontainers.
-9. `security-auditor`: Authentication, input validation, and secret sanitization.
-10. `code-reviewer`: Deep code review, static analysis, and bug detection.
-11. `anti-bloat-sentinel`: Enforces <600 line limit, zero emojis, and zero AI chatter.
-12. `git-craftsman`: Atomic Conventional Commits and feature branch management.
-13. `docs-librarian`: Technical architecture documentation and API references.
-14. `context-budget-guard`: Token conservation and memory budget enforcement.
-15. `dependency-curator`: Dependency vulnerability scanning and version management.
+6. `go-engineer`: Go 1.23+ Clean Architecture microservices, HTTP APIs, and concurrent workers.
+7. `frontend-ui-engineer`: Modern responsive UI components and frontend state.
+8. `database-architect`: Relational schemas, Flyway migrations, and indexing.
+9. `tdd-specialist`: Test-Driven Development harnesses and Testcontainers.
+10. `security-auditor`: Authentication, input validation, and secret sanitization.
+11. `code-reviewer`: Deep code review, static analysis, and bug detection.
+12. `anti-bloat-sentinel`: Enforces <600 line limit, zero emojis, and zero AI chatter.
+13. `git-craftsman`: Atomic Conventional Commits and feature branch management.
+14. `docs-librarian`: Technical architecture documentation and API references.
+15. `context-budget-guard`: Token conservation and memory budget enforcement.
+16. `dependency-curator`: Dependency vulnerability scanning and version management.
 
-### Pillar 2: 29 Progressive SDLC Skills Library
+### Pillar 2: 31 Progressive SDLC Skills Library
 Organized into 5 engineering tracks: Planning & Architecture, TDD & Implementation, Review & Quality Gates, Git & CI/CD, and Meta-Framework Extensibility.
 
 ### Pillar 3: Deterministic Lifecycle Hooks (`hooks.json`)
@@ -95,7 +97,7 @@ Non-persistent inter-agent communication channel supporting atomic task claims, 
 Coordinates multi-step autonomous workflows across specialist subagents with automated dependency unlocking and background worker daemons (`agy-toolkit swarm worker`).
 
 ### Pillar 8: Multi-Repository & Worktree Swarm Orchestrator (`agy-workspace.json`)
-Auto-discovers child repositories, detects technology stacks (`spring-boot`, `node-ts`, `python`), assigns architectural roles (`backend`, `frontend`), bridges cross-repo event buses, and coordinates multi-service DAGs.
+Auto-discovers child repositories, detects technology stacks (`spring-boot`, `node-ts`, `python`, `go`), assigns architectural roles (`backend`, `frontend`), bridges cross-repo event buses, and coordinates multi-service DAGs.
 
 ### Pillar 9: Automated GitOps Lifecycle & Release Bot (`release`)
 One-command release execution (`agy-toolkit release patch|minor|major`): enforces clean working tree, branch guard (`main`), and test verification gate; parses Conventional Commits; auto-generates `CHANGELOG.md`; synchronizes SemVer across metadata; and creates annotated git tags.

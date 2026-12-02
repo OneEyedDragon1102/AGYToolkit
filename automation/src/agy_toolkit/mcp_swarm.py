@@ -25,7 +25,7 @@ SWARM_TOOLS: List[Dict[str, Any]] = [
                 },
                 "stack": {
                     "type": "string",
-                    "enum": ["spring-boot", "node-ts", "python"],
+                    "enum": ["spring-boot", "node-ts", "python", "go"],
                     "description": "Primary tech stack to specialize generic role assignments.",
                 },
                 "context": {

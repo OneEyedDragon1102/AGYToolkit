@@ -24,8 +24,8 @@
 
   <nav class="subnav">
     <a href="#cockpit" class="active">Cockpit HUD</a>
-    <a href="#agents">Specialist Swarm (15)</a>
-    <a href="#skills">Skills Library (29)</a>
+    <a href="#agents">Specialist Swarm (16)</a>
+    <a href="#skills">Skills Library (31)</a>
     <a href="#playbook">Operator Playbook & Guidelines</a>
     <a href="#importer">JSON Diagnostics Importer</a>
   </nav>
@@ -100,11 +100,11 @@
         <div class="card-title">Swarm Readiness</div>
         <div class="list-item-row" style="margin-top:12px;">
           <span>Universal Specialists</span>
-          <strong style="color:var(--accent-cyan);">15 / 15 Registered</strong>
+          <strong style="color:var(--accent-cyan);">16 / 16 Registered</strong>
         </div>
         <div class="list-item-row">
           <span>Progressive Skills</span>
-          <strong style="color:var(--accent-green);">29 / 29 Mounted</strong>
+          <strong style="color:var(--accent-green);">31 / 31 Mounted</strong>
         </div>
         <div class="list-item-row">
           <span>Native MCP Tools</span>
@@ -132,7 +132,7 @@
 
     <!-- SPECIALIST SUBAGENT MATRIX -->
     <section id="agents" class="section-header" style="margin-top:48px;">
-      <h2>Universal 15-Specialist Subagents Swarm</h2>
+      <h2>Universal 16-Specialist Subagents Swarm</h2>
       <p>Single Responsibility Principle agents operating under explicit workspace isolation tiers.</p>
       <div style="margin-top:14px; max-width:400px;">
         <input type="text" id="agent-search" placeholder="Filter agents by name, role, or description..." oninput="filterAgents()" style="width:100%; padding:10px 14px; background:var(--bg-secondary); border:1px solid var(--border-color); color:var(--text-main); border-radius:6px; font-family:var(--font-sans);">
@@ -143,7 +143,7 @@
 
     <!-- PROGRESSIVE SKILLS CATALOG -->
     <section id="skills" class="section-header" style="margin-top:56px;">
-      <h2>29 Progressive SDLC Skills Library</h2>
+      <h2>31 Progressive SDLC Skills Library</h2>
       <p>Dynamic on-demand skills organized across 5 engineering tracks to maintain zero idle token footprint.</p>
     </section>
 
@@ -162,12 +162,14 @@
       </div>
 
       <div class="card">
-        <h3 style="color:var(--accent-green); font-size:1.05rem; margin-bottom:12px;">Track B: TDD & Implementation (7 Skills)</h3>
+        <h3 style="color:var(--accent-green); font-size:1.05rem; margin-bottom:12px;">Track B: TDD & Implementation (9 Skills)</h3>
         <ul style="list-style:none; font-size:0.9rem; line-height:1.8;">
           <li>• <strong>tdd-spring-boot</strong>: Red-Green-Refactor cycles for Java 23 / Spring Boot</li>
           <li>• <strong>tdd-node-ts</strong>: Isolated unit and mock runner for Node.js / TypeScript</li>
           <li>• <strong>tdd-python</strong>: Isolated Python 3.12 unittest execution</li>
+          <li>• <strong>tdd-go</strong>: Table-driven Go tests with race detector and httptest</li>
           <li>• <strong>spring-service-generator</strong>: Hexagonal Architecture ports and adapters</li>
+          <li>• <strong>go-service-generator</strong>: Idiomatic Clean Architecture Go services</li>
           <li>• <strong>node-mcp-builder</strong>: Antigravity MCP Server and tool schema authoring</li>
           <li>• <strong>ui-component-builder</strong>: Accessible, responsive web components</li>
           <li>• <strong>refactor-cleaner</strong>: Structural modularization enforcing the &lt;600 line limit</li>
@@ -210,7 +212,7 @@
 
     <div class="playbook-step">
       <h3>1. Machine-Wide Installation & Global Mounting</h3>
-      <p>Mount all 29 skills and 15 agents into your global Antigravity config directory (<code>~/.gemini/config/</code>) so any workspace opened in AGY automatically discovers them:</p>
+      <p>Mount all 31 skills and 16 agents into your global Antigravity config directory (<code>~/.gemini/config/</code>) so any workspace opened in AGY automatically discovers them:</p>
       <div class="code-box">agy-toolkit link-global</div>
       <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">Use <code>agy-toolkit link-global --dry-run</code> to preview symlinks and copied blueprints before writing.</p>
     </div>
@@ -219,7 +221,7 @@
       <h3>2. Scaffolding Governance into Downstream Projects</h3>
       <p>Provision the complete <code>.agents/</code> runtime, memory system, lifecycle hooks, and project rules into any target repository:</p>
       <div class="code-box">agy-toolkit init ../my-service --name order-service --stack spring-boot --mode feature</div>
-      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">Supported stacks: <code>spring-boot</code> (Java 23), <code>node-ts</code> (Node 20), <code>python</code> (Python 3.12). Modes: <code>feature</code>, <code>spike</code>, <code>quickfix</code>.</p>
+      <p style="font-size:0.85rem; color:var(--text-muted); margin-top:6px;">Supported stacks: <code>spring-boot</code> (Java 23), <code>node-ts</code> (Node 20), <code>python</code> (Python 3.12), <code>go</code> (Go 1.23+). Modes: <code>feature</code>, <code>spike</code>, <code>quickfix</code>.</p>
     </div>
 
     <div class="playbook-step">

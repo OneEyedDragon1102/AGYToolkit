@@ -11,13 +11,14 @@ from agy_toolkit.agents import (
 
 
 class TestAgentRegistry(unittest.TestCase):
-    def test_all_15_specialist_agents_exist(self):
-        expected_15 = [
+    def test_all_16_specialist_agents_exist(self):
+        expected_16 = [
             "orchestrator",
             "planner-architect",
             "spring-boot-engineer",
             "node-ts-engineer",
             "python-automation-lead",
+            "go-engineer",
             "tdd-specialist",
             "security-auditor",
             "code-reviewer",
@@ -31,8 +32,8 @@ class TestAgentRegistry(unittest.TestCase):
         ]
         available_agents = list_agents()
         available_names = [a["name"] for a in available_agents]
-        self.assertEqual(len(available_agents), 15)
-        for name in expected_15:
+        self.assertEqual(len(available_agents), 16)
+        for name in expected_16:
             self.assertIn(name, available_names)
 
     def test_load_orchestrator_markdown(self):

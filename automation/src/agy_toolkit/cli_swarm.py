@@ -263,7 +263,7 @@ def configure_swarm_parser(swarm_sub):
     run_parser = swarm_sub.add_parser("run", help="Launch a new multi-agent choreography pipeline run")
     run_parser.add_argument("pipeline", help="Blueprint name (e.g. feature-sdlc, code-review, quickfix)")
     run_parser.add_argument("path", nargs="?", default=".", help="Workspace root directory")
-    run_parser.add_argument("--stack", choices=["spring-boot", "node-ts", "python"], help="Primary tech stack")
+    run_parser.add_argument("--stack", choices=["spring-boot", "node-ts", "python", "go"], help="Primary tech stack")
     run_parser.add_argument("--context", help="Initial context payload as JSON string")
 
     # status command

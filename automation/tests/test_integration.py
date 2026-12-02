@@ -29,8 +29,8 @@ class TestIntegrationHarness(unittest.TestCase):
             mode="feature",
         )
 
-        self.assertEqual(res["agents_installed"], 15)
-        self.assertEqual(res["skills_installed"], 29)
+        self.assertEqual(res["agents_installed"], 16)
+        self.assertEqual(res["skills_installed"], 31)
         self.assertTrue(res["memory_initialized"])
 
         # Run doctor audit
@@ -69,19 +69,19 @@ class TestIntegrationHarness(unittest.TestCase):
         self.assertIn("exceeds 1024 byte limit", mem_results[0].details)
 
     def test_e2e_global_linker_mounts_assets(self):
-        """Verify link_global mounts 29 skills and 15 agents into custom config dir."""
+        """Verify link_global mounts 31 skills and 16 agents into custom config dir."""
         config_dir = self.target / "gemini_config"
         stats = link_global(mode="copy", config_dir=config_dir)
 
-        self.assertEqual(stats["skills_linked"], 29)
-        self.assertEqual(stats["agents_linked"], 15)
+        self.assertEqual(stats["skills_linked"], 31)
+        self.assertEqual(stats["agents_linked"], 16)
         self.assertEqual(len(stats["errors"]), 0)
 
         # Verify filesystem in config dir
         skills_path = config_dir / "skills"
         agents_path = config_dir / "agents"
-        self.assertEqual(len(list(skills_path.glob("*/SKILL.md"))), 29)
-        self.assertEqual(len(list(agents_path.glob("*.md"))), 15)
+        self.assertEqual(len(list(skills_path.glob("*/SKILL.md"))), 31)
+        self.assertEqual(len(list(agents_path.glob("*.md"))), 16)
 
     def test_e2e_anti_bloat_hook_execution(self):
         """Execute anti-bloat-check.ps1 hook with mock tool inputs."""
