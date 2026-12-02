@@ -13,7 +13,7 @@ Every contributor and agent working in this repository MUST strictly follow thes
 
 2. **Mandatory Isolated Verification & Testing**:
    - Every change must be verified, tested, and reviewed in an isolated environment before staging.
-   - All tests in the test suite must pass cleanly with 80%+ test coverage.
+   - All tests in the test suite (`mvn test`, `npm test`, `pytest`, or `go test -race ./...`) must pass cleanly with 80%+ test coverage.
 
 3. **Feature Branching & Commit Conventions**:
    - All work must be conducted on branches named `feature/<feature-name>` branched from the latest `main`.

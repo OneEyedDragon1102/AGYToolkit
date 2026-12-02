@@ -54,7 +54,7 @@ def print_catalog():
 def print_agents():
     agents = list_agents()
     print("=" * 70)
-    print(" [AGYToolkit] Governed Specialist Subagents (15 Universal Matrix)")
+    print(" [AGYToolkit] Governed Specialist Subagents (16 Universal Matrix)")
     print("=" * 70)
     for a in agents:
         name = a.get("name", "unknown")
@@ -204,8 +204,8 @@ def handle_link_global(args):
     stats = link_global(mode=mode, dry_run=dry_run)
     print("\n Results:")
     print(f"   - Destination: {stats['config_dir']}")
-    print(f"   - Skills mounted: {stats['skills_linked']}/29")
-    print(f"   - Agents mounted: {stats['agents_linked']}/15")
+    print(f"   - Skills mounted: {stats['skills_linked']}/31")
+    print(f"   - Agents mounted: {stats['agents_linked']}/16")
     if stats["errors"]:
         print(f"   - Errors encountered: {len(stats['errors'])}")
         for err in stats["errors"]:
@@ -364,9 +364,9 @@ def main(argv: List[str] = None):
     init_parser = subparsers.add_parser("init", help="Scaffold AGYToolkit into a downstream repository")
     init_parser.add_argument("path", nargs="?", default=".", help="Target project directory path (default: current dir)")
     init_parser.add_argument("--name", help="Project name (defaults to target directory name)")
-    init_parser.add_argument("--stack", choices=["spring-boot", "node-ts", "python"], default="node-ts", help="Primary tech stack")
+    init_parser.add_argument("--stack", choices=["spring-boot", "node-ts", "python", "go"], default="node-ts", help="Primary tech stack")
     init_parser.add_argument("--mode", choices=["feature", "spike", "quickfix"], default="feature", help="Operational mode")
-    init_parser.add_argument("--template", help="Turnkey production starter template (e.g. spring-boot-hexagonal, node-clean-ts, python-fastapi)")
+    init_parser.add_argument("--template", help="Turnkey production starter template (e.g. spring-boot-hexagonal, node-clean-ts, python-fastapi, go-clean-http)")
     init_parser.add_argument("--list-templates", action="store_true", help="List available turnkey production stack templates")
 
     # update subcommand
@@ -508,12 +508,12 @@ def main(argv: List[str] = None):
     parser.add_argument(
         "--list-agents",
         action="store_true",
-        help="List all 15 governed specialist subagents in AGYToolkit",
+        help="List all 16 governed specialist subagents in AGYToolkit",
     )
     parser.add_argument(
         "--list-skills",
         action="store_true",
-        help="List all 29 progressive SDLC skills in AGYToolkit",
+        help="List all 31 progressive SDLC skills in AGYToolkit",
     )
     parser.add_argument(
         "--list-templates",

@@ -4,7 +4,7 @@
 
 In Google Antigravity (AGY), skills are progressively loaded procedural playbooks. Rather than consuming prompt tokens at session initiation, skills are loaded dynamically on demand when an agent encounters a specific operational requirement.
 
-AGYToolkit organizes **29 progressive SDLC skills** across 5 engineering tracks. Every skill conforms to strict anti-bloat standards (zero emojis in source code or instructions), includes explicit operational protocols, and features a rigorous quality gate checklist.
+AGYToolkit organizes **31 progressive SDLC skills** across 5 engineering tracks. Every skill conforms to strict anti-bloat standards (zero emojis in source code or instructions), includes explicit operational protocols, and features a rigorous quality gate checklist.
 
 ---
 
@@ -22,7 +22,7 @@ flowchart TD
         A7[eli5-architect]
     end
 
-    subgraph B [Track B: TDD & Implementation - 7 Skills]
+    subgraph B [Track B: TDD & Implementation - 9 Skills]
         B1[tdd-spring-boot]
         B2[tdd-node-ts]
         B3[tdd-python]
@@ -100,7 +100,7 @@ flowchart TD
 
 ---
 
-### Track B: TDD & Implementation (7 Skills)
+### Track B: TDD & Implementation (9 Skills)
 
 8. **`tdd-spring-boot`**:
    - *Description*: Red-Green-Refactor TDD for Java 23 / Spring Boot using JUnit 5, Mockito, and AssertJ.
@@ -117,22 +117,32 @@ flowchart TD
     - *When to Use*: Authoring Python automation scripts, CLI utilities, and data harnesses.
     - *Trigger*: Python module development.
 
-11. **`spring-service-generator`**:
+11. **`tdd-go`**:
+    - *Description*: Table-driven Go TDD using `testing`, `net/http/httptest`, and `go test -race -coverprofile=coverage.out ./...`.
+    - *When to Use*: Authoring Go services, HTTP handlers, and concurrent packages.
+    - *Trigger*: Go backend feature development.
+
+12. **`spring-service-generator`**:
     - *Description*: Scaffolds Hexagonal Architecture service slices (domain models, ports, services, adapters).
     - *When to Use*: Creating new business domain capabilities in Spring Boot projects.
     - *Trigger*: Domain service scaffolding.
 
-12. **`node-mcp-builder`**:
+13. **`go-service-generator`**:
+    - *Description*: Generates idiomatic Go Clean Architecture services (`cmd/` + `internal/`), small interfaces, and explicit error wrapping.
+    - *When to Use*: Creating new Go HTTP microservices and concurrent workers.
+    - *Trigger*: Go domain service scaffolding.
+
+14. **`node-mcp-builder`**:
     - *Description*: Builds Model Context Protocol (MCP) servers and tools using TypeScript and the official MCP SDK.
     - *When to Use*: Exposing local APIs, browser automation, or custom tools to AI agents.
     - *Trigger*: MCP server development.
 
-13. **`ui-component-builder`**:
+15. **`ui-component-builder`**:
     - *Description*: Builds accessible (WCAG 2.1 AA), responsive, and typed UI components using React, TypeScript, and Tailwind CSS.
     - *When to Use*: Developing web frontend components, dialogs, and design systems.
     - *Trigger*: Frontend development.
 
-14. **`refactor-cleaner`**:
+16. **`refactor-cleaner`**:
     - *Description*: Conducts structural code refactoring, splits monolithic files (>600 lines), and eliminates dead code.
     - *When to Use*: Addressing technical debt, pruning legacy branches, and reducing file sizes.
     - *Trigger*: Code hygiene audits, pre-merge refactoring.

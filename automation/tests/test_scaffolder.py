@@ -28,8 +28,8 @@ class TestScaffolder(unittest.TestCase):
 
         self.assertEqual(res["project_name"], "clash-of-clans-bot")
         self.assertEqual(res["mode"], "spike")
-        self.assertEqual(res["agents_installed"], 15)
-        self.assertEqual(res["skills_installed"], 29)
+        self.assertEqual(res["agents_installed"], 16)
+        self.assertEqual(res["skills_installed"], 31)
         self.assertTrue(res["memory_initialized"])
 
         # Verify filesystem
@@ -65,7 +65,7 @@ class TestScaffolder(unittest.TestCase):
         out = f.getvalue()
         self.assertIn("Initializing Governance for: market-trader", out)
         self.assertIn("Success! Workspace provisioned", out)
-        self.assertIn("29 progressive SDLC skills in .agents/skills/", out)
+        self.assertIn("31 progressive SDLC skills in .agents/skills/", out)
         self.assertTrue((self.target / "GEMINI.md").exists())
 
 

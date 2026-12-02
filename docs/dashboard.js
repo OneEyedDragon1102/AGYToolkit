@@ -39,8 +39,8 @@ const DEFAULT_SNAPSHOT = {
     claimed_events_count: 0,
     recent_events: []
   },
-  agents_count: 15,
-  skills_count: 29
+  agents_count: 16,
+  skills_count: 31
 };
 
 const AGENTS_LIST = [
@@ -49,6 +49,7 @@ const AGENTS_LIST = [
   { name: "spring-boot-engineer", role: "Java 23 / Spring Boot Backend", ws: "branch", rw: "RW", desc: "Implements Hexagonal Architecture services, domain ports, and JPA adapters." },
   { name: "node-ts-engineer", role: "Node.js & TypeScript Systems", ws: "branch", rw: "RW", desc: "Builds MCP servers, Puppeteer automation sidecars, and Fastify endpoints." },
   { name: "python-automation-lead", role: "Python Automation & Pipelines", ws: "branch", rw: "RW", desc: "Maintains Python diagnostics, test harnesses, and computer vision harnesses." },
+  { name: "go-engineer", role: "Go Backend Specialist", ws: "branch", rw: "RW", desc: "Develops idiomatic Go 1.23+ Clean Architecture microservices, HTTP APIs, and concurrent workers." },
   { name: "frontend-ui-engineer", role: "Web & UI Components", ws: "branch", rw: "RW", desc: "Builds accessible, responsive, modern web interfaces and web dashboards." },
   { name: "database-architect", role: "Schema Design & Migrations", ws: "branch", rw: "RW", desc: "Designs relational and document schemas, indexing strategies, and Flyway/Liquibase scripts." },
   { name: "tdd-specialist", role: "Test-Driven Development Lead", ws: "share", rw: "RW", desc: "Enforces Red-Green-Refactor cycles and writes exhaustive unit and boundary tests." },

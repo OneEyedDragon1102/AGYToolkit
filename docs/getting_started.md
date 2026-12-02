@@ -69,6 +69,7 @@ agy-toolkit init [target-path] [--name <project-name>] [--stack <stack>] [--mode
   - `spring-boot`: Java 23, Spring Boot 3.3+, Maven, Hexagonal Architecture.
   - `node-ts`: Node.js, TypeScript, Vitest, Fastify/Express, MCP.
   - `python`: Python 3.12, `.venv`, `unittest`, PEP 8.
+  - `go`: Go 1.23+, `net/http`, Clean Architecture, `go test -race`.
 - `--mode`: Development mode:
   - `feature`: Full SDLC governance (Plan -> TDD -> Implement -> Review -> Staging).
   - `spike`: Rapid exploration on an isolated branch with relaxed plan gates.
@@ -77,6 +78,7 @@ agy-toolkit init [target-path] [--name <project-name>] [--stack <stack>] [--mode
   - `spring-boot-hexagonal` (aliases: `spring-boot`, `java-hexagonal`): Java 23, Spring Boot 3.3+, Hexagonal domain models, inbound REST ports, JPA persistence adapters, Testcontainers, and Maven build.
   - `node-clean-ts` (aliases: `node-ts`, `clean-ts`, `typescript`): High-performance TypeScript microservice with Fastify, Zod validation, Vitest suite, and multi-stage Dockerfile.
   - `python-fastapi` (aliases: `fastapi`, `python`, `py-fastapi`): Modern async Python 3.12+ service with FastAPI, Pydantic v2, pytest suite, and ruff linting.
+  - `go-clean-http` (aliases: `go`, `golang`, `go-http`, `clean-go`): Zero-dependency Go 1.23+ `net/http` microservice with Clean Architecture, context propagation, and table-driven tests.
 - `--list-templates`: List all available turnkey production boilerplate templates.
 
 ### Examples
@@ -92,13 +94,16 @@ agy-toolkit init ../auth-gateway --name auth-gateway --template node-clean-ts
 
 # Provision governance AND FastAPI service starter
 agy-toolkit init ../payment-service --name payment-service --template python-fastapi
+
+# Provision governance AND Go Clean HTTP microservice starter
+agy-toolkit init ../billing-service --name billing-service --template go-clean-http
 ```
 
 ---
 
 ## Updating an Existing Downstream Project
 
-As AGYToolkit releases improvements to its 29 skills, 15 agent prompts, or lifecycle hook scripts, existing projects can pull these updates non-destructively:
+As AGYToolkit releases improvements to its 31 skills, 16 agent prompts, or lifecycle hook scripts, existing projects can pull these updates non-destructively:
 
 ### Command Syntax
 ```bash
@@ -183,7 +188,7 @@ agy-toolkit doctor --strict
 ```
 
 ### 2. Global Machine-Wide Installation (`link-global`)
-Mounts all 29 skills and 15 agents into `~/.gemini/config/` so any project opened in Antigravity can discover them:
+Mounts all 31 skills and 16 agents into `~/.gemini/config/` so any project opened in Antigravity can discover them:
 ```bash
 agy-toolkit link-global
 

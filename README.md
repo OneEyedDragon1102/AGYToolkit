@@ -2,7 +2,7 @@
 
 > **The Sovereign Multi-Agent AI Development Framework & SDLC Operating System for Google Antigravity (AGY).**
 
-`AGYToolkit` is an enterprise-grade multi-agent governance and development framework. It provides deterministic lifecycle hooks, strict quality gates, a universal 15-specialist agent matrix, 29 progressive SDLC skills, and a budget-governed memory system to empower autonomous agent swarms in delivering production-grade software across any repository.
+`AGYToolkit` is an enterprise-grade multi-agent governance and development framework. It provides deterministic lifecycle hooks, strict quality gates, a universal 16-specialist agent matrix, 31 progressive SDLC skills, and a budget-governed memory system to empower autonomous agent swarms in delivering production-grade software across any repository.
 
 ---
 
@@ -12,9 +12,9 @@
 flowchart TD
     subgraph Mind [The Orchestrator: AGY Runtime]
         Agent[Antigravity Primary Agent]
-        Skills[29 Progressive SDLC Skills Library]
+        Skills[31 Progressive SDLC Skills Library]
         Hooks[Lifecycle Hooks: PowerShell + Bash]
-        Swarm[15 Governed Specialist Subagents]
+        Swarm[16 Governed Specialist Subagents]
     end
 
     subgraph FrameworkCore [AGYToolkit Engine]
@@ -28,6 +28,7 @@ flowchart TD
         JavaStack[Java 23 & Spring Boot: Hexagonal Architecture, Enterprise APIs]
         NodeStack[Node.js / TypeScript: MCP Servers, Puppeteer Sidecars, Web]
         PyStack[Python 3.12: Test Suites, Automation & Diagnostics]
+        GoStack[Go 1.23+: Clean HTTP Microservices & Concurrent Workers]
     end
 
     subgraph TargetRepos [Downstream Managed Projects]
@@ -46,11 +47,11 @@ flowchart TD
 
 ## Core Governance Pillars
 
-1. **15 Universal Specialist Subagents**:
-   - `orchestrator`, `planner-architect`, `spring-boot-engineer`, `node-ts-engineer`, `python-automation-lead`, `frontend-ui-engineer`, `database-architect`, `tdd-specialist`, `security-auditor`, `code-reviewer`, `anti-bloat-sentinel`, `git-craftsman`, `docs-librarian`, `context-budget-guard`, `dependency-curator`.
+1. **16 Universal Specialist Subagents**:
+   - `orchestrator`, `planner-architect`, `spring-boot-engineer`, `node-ts-engineer`, `python-automation-lead`, `go-engineer`, `frontend-ui-engineer`, `database-architect`, `tdd-specialist`, `security-auditor`, `code-reviewer`, `anti-bloat-sentinel`, `git-craftsman`, `docs-librarian`, `context-budget-guard`, `dependency-curator`.
    - Each agent operates under the Single Responsibility Principle with strict handoff contracts, workspace isolation modes (`inherit`, `branch`, `share`), and explicit Definitions of Done.
 
-2. **29 Progressive SDLC Skills**:
+2. **31 Progressive SDLC Skills**:
    - Loaded on demand to conserve prompt tokens. Organized into 5 engineering tracks: Planning & Architecture, TDD & Implementation, Review & Quality Gates, Git & CI/CD, and Meta-Framework Extensibility (including on-demand domain skill/agent authoring).
 
 3. **Lifecycle Hooks (`hooks.json`)**:
@@ -77,18 +78,19 @@ flowchart TD
      - `spring-boot-hexagonal`: Java 23 / Spring Boot 3.3+ Hexagonal architecture with domain models, inbound REST ports, JPA adapters, and Testcontainers.
      - `node-clean-ts`: Node.js / TypeScript microservice with Fastify, Zod validation, Vitest test suite, and multi-stage Dockerfile.
      - `python-fastapi`: Python 3.12+ async service with FastAPI, Pydantic v2, pytest suite, and ruff linting.
+     - `go-clean-http`: Go 1.23+ zero-dependency `net/http` microservice with Clean Architecture, context propagation, and table-driven tests.
    - `agy-toolkit update`: Non-destructively refresh skills, agents, and hooks in existing workspaces while preserving custom rules and memory.
    - `agy-toolkit doctor`: Deep environment and workspace compliance auditor.
 
 7. **Autonomous Swarm Choreography & Declarative DAG Engine**:
-   - `agy-toolkit swarm`: Coordinates multi-step autonomous workflows across the 15 specialist subagents over the volatile event bus.
-   - Declarative blueprints: `feature-sdlc` (5 steps), `code-review` (3 steps), and `quickfix` (3 steps) with stack-aware specialization (`spring-boot`, `node-ts`, `python`).
+   - `agy-toolkit swarm`: Coordinates multi-step autonomous workflows across the 16 specialist subagents over the volatile event bus.
+   - Declarative blueprints: `feature-sdlc` (5 steps), `code-review` (3 steps), and `quickfix` (3 steps) with stack-aware specialization (`spring-boot`, `node-ts`, `python`, `go`).
    - Self-healing task leases, heartbeat renewals, crash recovery, and automated upstream context propagation.
    - Autonomous Swarm Worker Daemon (`agy-toolkit swarm worker`): Automatically claims dispatched DAG tasks, runs heartbeat supervisors, executes specialist work, and advances pipeline state hands-free.
 
 
 8. **Multi-Repository & Worktree Swarm Orchestrator (`agy-workspace.json`)**:
-   - `agy-toolkit workspace`: Auto-discovers and audits multi-repo workspaces across diverse stacks (`spring-boot`, `node-ts`, `python`).
+   - `agy-toolkit workspace`: Auto-discovers and audits multi-repo workspaces across diverse stacks (`spring-boot`, `node-ts`, `python`, `go`).
    - Cross-Repository Event Bus Bridge: Connects distributed repositories and git worktrees to a shared volatile bus channel.
    - Cross-Repository Blueprints: `fullstack-feature` and `cross-review` choreograph multi-agent steps across backend, frontend, test, and security domains with automated dependency unlocks.
 
@@ -116,7 +118,7 @@ pip install -e .
 # Run environment & governance health audit
 agy-toolkit doctor
 
-# Mount all 29 skills and 15 agents machine-wide into ~/.gemini/config/
+# Mount all 31 skills and 16 agents machine-wide into ~/.gemini/config/
 agy-toolkit link-global
 
 # List available turnkey production stack templates
@@ -129,6 +131,7 @@ agy-toolkit init ../my-service --name my-service --stack spring-boot --mode feat
 agy-toolkit init ../order-service --name order-service --template spring-boot-hexagonal
 agy-toolkit init ../auth-gateway --name auth-gateway --template node-clean-ts
 agy-toolkit init ../payment-service --name payment-service --template python-fastapi
+agy-toolkit init ../billing-service --name billing-service --template go-clean-http
 
 # Update skills, agents, and hooks in downstream project non-destructively
 agy-toolkit update ../my-service
@@ -190,10 +193,10 @@ agy-toolkit swarm worker --run-once
 # Run autonomous PR review and diff audit locally
 agy-toolkit pr-review --base origin/main
 
-# List all 29 progressive SDLC skills across 5 tracks
+# List all 31 progressive SDLC skills across 5 tracks
 agy-toolkit --list-skills
 
-# List all 15 universal specialist subagents
+# List all 16 universal specialist subagents
 agy-toolkit --list-agents
 
 # List supported tool categories
@@ -213,10 +216,10 @@ AGYToolkit/
 │
 ├── templates/                   # Distributable blueprints deployed to downstream repos
 │   ├── .agents/
-│   │   ├── agents/              # 15 Universal Specialist Subagents (Markdown specs)
+│   │   ├── agents/              # 16 Universal Specialist Subagents (Markdown specs)
 │   │   ├── hooks/               # Lifecycle hook scripts (PS1 + Bash)
 │   │   ├── hooks.json           # Active AGY event hook triggers
-│   │   ├── skills/              # 29 Progressive SDLC Skills
+│   │   ├── skills/              # 31 Progressive SDLC Skills
 │   │   └── memory/              # Memory templates (active-session, decisions, volatile-bus)
 │   ├── rules/
 │   │   ├── GEMINI.md.template   # Injected project rules
@@ -224,7 +227,8 @@ AGYToolkit/
 │   └── stacks/                  # Turnkey production starter templates
 │       ├── spring-boot-hexagonal/  # Java 23 / Spring Boot 3.3+ Hexagonal architecture
 │       ├── node-clean-ts/          # Node.js / TypeScript / Fastify / Vitest
-│       └── python-fastapi/         # Python 3.12+ / FastAPI / Pydantic v2 / pytest
+│       ├── python-fastapi/         # Python 3.12+ / FastAPI / Pydantic v2 / pytest
+│       └── go-clean-http/          # Go 1.23+ / stdlib net/http / Clean Architecture
 │
 ├── automation/                  # Framework CLI, core engines & verification
 │   ├── src/agy_toolkit/         # Core Python package (cli, release, cli_release, mcp_release, knowledge, multi_repo, mcp_multi_repo, cli_workspace, mcp_knowledge, scaffolder, scaffolder_stacks, memory, bus, doctor, linker, mcp, updater)
@@ -234,8 +238,8 @@ AGYToolkit/
     ├── getting_started.md       # Onboarding, installation, and usage guide
     ├── mcp_server.md            # Native Antigravity MCP Server setup & 23-tool reference
     ├── ci_cd_governance.md      # CI/CD pipeline and PR review bot guide
-    ├── specialist_agents.md     # In-depth reference for all 15 agents
-    ├── skills_catalog.md        # Comprehensive catalog of all 29 skills
+    ├── specialist_agents.md     # In-depth reference for all 16 agents
+    ├── skills_catalog.md        # Comprehensive catalog of all 31 skills
     ├── memory_system.md         # Triple-tier memory engine, auto-compact, FTS5 knowledge search & event bus
     ├── v1_0_architecture_guide.md# 1.0 Master architecture & real-time CDC platform guide
     └── core_tools.md            # AGY tool definitions and parameter reference

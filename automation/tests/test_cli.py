@@ -51,8 +51,9 @@ class TestCLI(unittest.TestCase):
         with redirect_stdout(f):
             print_agents()
         out = f.getvalue()
-        self.assertIn("[AGYToolkit] Governed Specialist Subagents (15 Universal Matrix)", out)
+        self.assertIn("[AGYToolkit] Governed Specialist Subagents (16 Universal Matrix)", out)
         self.assertIn("orchestrator", out)
+        self.assertIn("go-engineer", out)
         self.assertIn("frontend-ui-engineer", out)
         self.assertIn("database-architect", out)
 
@@ -61,8 +62,9 @@ class TestCLI(unittest.TestCase):
         with redirect_stdout(f):
             print_skills()
         out = f.getvalue()
-        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (29 Skills across 5 Tracks)", out)
+        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (31 Skills across 5 Tracks)", out)
         self.assertIn("adr-architect", out)
+        self.assertIn("tdd-go", out)
         self.assertIn("skill-author", out)
 
     def test_main_with_list_tools(self):
@@ -77,14 +79,14 @@ class TestCLI(unittest.TestCase):
         with redirect_stdout(f):
             main(["--list-agents"])
         out = f.getvalue()
-        self.assertIn("[AGYToolkit] Governed Specialist Subagents (15 Universal Matrix)", out)
+        self.assertIn("[AGYToolkit] Governed Specialist Subagents (16 Universal Matrix)", out)
 
     def test_main_with_list_skills(self):
         f = io.StringIO()
         with redirect_stdout(f):
             main(["--list-skills"])
         out = f.getvalue()
-        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (29 Skills across 5 Tracks)", out)
+        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (31 Skills across 5 Tracks)", out)
 
     def test_main_with_mcp_export_schemas(self):
         with tempfile.TemporaryDirectory() as tmp:

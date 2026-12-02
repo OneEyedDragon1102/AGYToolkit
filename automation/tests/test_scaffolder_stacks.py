@@ -41,23 +41,31 @@ class TestScaffolderStacks(unittest.TestCase):
         self.assertEqual(sanitize_package_name("My Service", "node"), "my-service")
         self.assertEqual(sanitize_package_name("auth_gateway", "node"), "auth-gateway")
 
+    def test_sanitize_package_name_go(self):
+        self.assertEqual(sanitize_package_name("billing-service", "go"), "billingservice")
+        self.assertEqual(sanitize_package_name("order_worker_v1", "go"), "orderworkerv1")
+        self.assertEqual(sanitize_package_name("   ", "go"), "app")
+
     def test_resolve_template_name(self):
         self.assertEqual(resolve_template_name("spring-boot-hexagonal"), "spring-boot-hexagonal")
         self.assertEqual(resolve_template_name("spring-boot"), "spring-boot-hexagonal")
         self.assertEqual(resolve_template_name("node-ts"), "node-clean-ts")
         self.assertEqual(resolve_template_name("fastapi"), "python-fastapi")
+        self.assertEqual(resolve_template_name("go-clean-http"), "go-clean-http")
+        self.assertEqual(resolve_template_name("golang"), "go-clean-http")
 
         with self.assertRaises(ValueError):
             resolve_template_name("non-existent-template")
 
     def test_list_available_templates(self):
         templates = list_available_templates()
-        self.assertGreaterEqual(len(templates), 3)
+        self.assertGreaterEqual(len(templates), 4)
 
         names = {t["name"] for t in templates}
         self.assertIn("spring-boot-hexagonal", names)
         self.assertIn("node-clean-ts", names)
         self.assertIn("python-fastapi", names)
+        self.assertIn("go-clean-http", names)
 
         for t in templates:
             self.assertTrue(t["exists"], f"Template {t['name']} directory does not exist")
@@ -161,6 +169,30 @@ class TestScaffolderStacks(unittest.TestCase):
         test_health = self.temp_dir / "tests" / "test_health.py"
         self.assertTrue(test_health.exists())
 
+    def test_scaffold_go_clean_http(self):
+        created = scaffold_stack_template(
+            target_dir=self.temp_dir,
+            project_name="billing-service",
+            template_name="go-clean-http",
+        )
+        self.assertGreater(len(created), 5)
+
+        go_mod = self.temp_dir / "go.mod"
+        self.assertTrue(go_mod.exists())
+        go_mod_content = go_mod.read_text(encoding="utf-8")
+        self.assertIn("module example.com/billingservice", go_mod_content)
+        self.assertIn("go 1.23", go_mod_content)
+
+        main_go = self.temp_dir / "cmd" / "api" / "main.go"
+        self.assertTrue(main_go.exists())
+        self.assertIn("example.com/billingservice/internal/handler", main_go.read_text(encoding="utf-8"))
+
+        self.assertTrue((self.temp_dir / "internal" / "domain" / "item.go").exists())
+        self.assertTrue((self.temp_dir / "internal" / "service" / "item_service.go").exists())
+        self.assertTrue((self.temp_dir / "internal" / "handler" / "items.go").exists())
+        self.assertTrue((self.temp_dir / "internal" / "handler" / "items_test.go").exists())
+        self.assertTrue((self.temp_dir / "Dockerfile").exists())
+
     def test_scaffold_project_with_template_integrated(self):
         res = scaffold_project(
             target_path=self.temp_dir,
@@ -200,6 +232,7 @@ class TestScaffolderStacks(unittest.TestCase):
         self.assertIn("spring-boot-hexagonal", out)
         self.assertIn("node-clean-ts", out)
         self.assertIn("python-fastapi", out)
+        self.assertIn("go-clean-http", out)
 
 
 if __name__ == "__main__":

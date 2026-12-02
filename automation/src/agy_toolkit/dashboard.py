@@ -134,7 +134,7 @@ def collect_dashboard_metrics(workspace_root: Optional[Path] = None) -> Dict[str
             ],
         },
         "agents_count": len(agents),
-        "skills_count": 29,
+        "skills_count": 31,
     }
 
 

@@ -171,7 +171,30 @@ def audit_toolchain() -> List[CheckResult]:
             )
         )
 
-    # 5. Git check
+    # 5. Go check
+    go_out = _run_cmd(["go", "version"])
+    if go_out:
+        first_line = go_out.splitlines()[0] if go_out else "Installed"
+        results.append(
+            CheckResult(
+                category="Toolchain",
+                name="Go Runtime",
+                status="PASS",
+                details=first_line,
+            )
+        )
+    else:
+        results.append(
+            CheckResult(
+                category="Toolchain",
+                name="Go Runtime",
+                status="WARN",
+                details="Go runtime not detected in PATH",
+                remediation="Install Go 1.22+ for Go backend microservices.",
+            )
+        )
+
+    # 6. Git check
     git_out = _run_cmd(["git", "--version"])
     if git_out:
         results.append(
@@ -336,7 +359,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
     agents_dir = target / ".agents" / "agents"
     if agents_dir.exists():
         agent_count = len(list(agents_dir.glob("*.md")))
-        if agent_count >= 15:
+        if agent_count >= 16:
             results.append(
                 CheckResult(
                     category="Agents",
@@ -351,7 +374,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                     category="Agents",
                     name="Specialist Agents Matrix",
                     status="WARN",
-                    details=f"Only {agent_count}/15 specialist agents found",
+                    details=f"Only {agent_count}/16 specialist agents found",
                     remediation="Run 'agy-toolkit init' to install complete agent matrix.",
                 )
             )
@@ -370,7 +393,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
     skills_dir = target / ".agents" / "skills"
     if skills_dir.exists():
         skill_count = len(list(skills_dir.glob("*/SKILL.md")))
-        if skill_count >= 29:
+        if skill_count >= 31:
             results.append(
                 CheckResult(
                     category="Skills",
@@ -385,8 +408,8 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                     category="Skills",
                     name="Progressive Skills Catalog",
                     status="WARN",
-                    details=f"Found {skill_count}/29 progressive skills",
-                    remediation="Run 'agy-toolkit init' to install all 29 skills.",
+                    details=f"Found {skill_count}/31 progressive skills",
+                    remediation="Run 'agy-toolkit init' to install all 31 skills.",
                 )
             )
     else:

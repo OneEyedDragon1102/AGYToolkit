@@ -35,14 +35,22 @@ STACK_CATALOG: Dict[str, Dict[str, Any]] = {
         "architecture": "Modular API & Service Layer",
         "description": "Modern async Python service with FastAPI, Pydantic v2, pytest suite, and ruff linting.",
     },
+    "go-clean-http": {
+        "name": "go-clean-http",
+        "aliases": ["go", "golang", "go-http", "clean-go"],
+        "language": "Go 1.23+",
+        "framework": "Standard Library (net/http)",
+        "architecture": "Clean Architecture (cmd + internal)",
+        "description": "Zero-dependency Go microservice using Go 1.23+ net/http ServeMux, context propagation, and table-driven tests.",
+    },
 }
 
 
 def sanitize_package_name(project_name: str, stack_type: str = "generic") -> str:
     """Sanitize project name into an idiomatic package identifier."""
     lowered = project_name.lower().strip()
-    if stack_type == "java":
-        # Java packages: lowercase alphanumeric characters only
+    if stack_type in ("java", "go"):
+        # Java and Go packages: lowercase alphanumeric characters only
         sanitized = re.sub(r"[^a-z0-9]", "", lowered)
         return sanitized or "app"
     elif stack_type == "python":
@@ -106,6 +114,8 @@ def scaffold_stack_template(
         package_name = sanitize_package_name(project_name, "java")
     elif "python" in canonical_name or "fastapi" in canonical_name:
         package_name = sanitize_package_name(project_name, "python")
+    elif "go" in canonical_name:
+        package_name = sanitize_package_name(project_name, "go")
     else:
         package_name = sanitize_package_name(project_name, "node")
 

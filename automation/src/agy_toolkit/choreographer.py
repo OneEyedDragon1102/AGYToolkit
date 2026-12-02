@@ -1,6 +1,6 @@
 """AGYToolkit Swarm Choreographer - Finite State Machine & Multi-Agent Pipeline Engine.
 
-Coordinates multi-step workflows across the 15 Universal Specialist Subagents
+Coordinates multi-step workflows across the 16 Universal Specialist Subagents
 over the volatile IPC event bus with declarative DAG pipelines and automated context handoffs.
 """
 
@@ -193,6 +193,8 @@ def resolve_role_for_stack(generic_role: str, stack: Optional[str]) -> str:
         return "node-ts-engineer"
     elif "python" in normalized or "py" in normalized:
         return "python-automation-lead"
+    elif normalized == "go" or "golang" in normalized:
+        return "go-engineer"
     return generic_role
 
 

@@ -83,6 +83,7 @@ class TestDoctorDiagnostics(unittest.TestCase):
             self.assertIn("Node.js", names)
             self.assertIn("Java Development Kit", names)
             self.assertIn("Apache Maven", names)
+            self.assertIn("Go Runtime", names)
             self.assertIn("Git Version Control", names)
 
     def test_audit_governance_missing_and_populated(self):
@@ -118,7 +119,7 @@ class TestDoctorDiagnostics(unittest.TestCase):
         subagents_dir.mkdir(parents=True)
         agent_names = [
             "orchestrator", "planner-architect", "spring-boot-engineer", "node-ts-engineer",
-            "python-automation-lead", "frontend-ui-engineer", "database-architect", "tdd-specialist",
+            "python-automation-lead", "go-engineer", "frontend-ui-engineer", "database-architect", "tdd-specialist",
             "security-auditor", "code-reviewer", "anti-bloat-sentinel", "git-craftsman",
             "docs-librarian", "context-budget-guard", "dependency-curator"
         ]
@@ -128,7 +129,7 @@ class TestDoctorDiagnostics(unittest.TestCase):
         # Skills
         skills_dir = agents_dir / "skills"
         skills_dir.mkdir(parents=True)
-        for i in range(1, 30):
+        for i in range(1, 32):
             d = skills_dir / f"skill-{i}"
             d.mkdir()
             (d / "SKILL.md").write_text("---", encoding="utf-8")

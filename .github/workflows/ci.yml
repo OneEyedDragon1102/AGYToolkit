@@ -81,6 +81,19 @@ jobs:
           agy-toolkit init "$RUNNER_TEMP/test-py" --name test-py --stack python --mode feature
           agy-toolkit doctor "$RUNNER_TEMP/test-py"
 
+      - name: Set up Go 1.23
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+
+      - name: Verify Downstream Go Scaffolding & Tests
+        run: |
+          agy-toolkit init "$RUNNER_TEMP/test-go" --name test-go --stack go --template go-clean-http --mode feature
+          agy-toolkit doctor "$RUNNER_TEMP/test-go"
+          cd "$RUNNER_TEMP/test-go"
+          go vet ./...
+          go test -race -cover ./...
+
   anti-bloat-sentinel:
     name: Anti-Bloat Sentinel Gate
     runs-on: ubuntu-latest
