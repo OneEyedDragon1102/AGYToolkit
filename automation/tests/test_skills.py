@@ -6,14 +6,15 @@ from pathlib import Path
 
 SKILLS_DIR = Path(__file__).resolve().parent.parent.parent / "templates" / ".agents" / "skills"
 
-EXPECTED_28_SKILLS = [
-    # Track A: Planning & Architecture (6)
+EXPECTED_29_SKILLS = [
+    # Track A: Planning & Architecture (7)
     "adr-architect",
     "plan-approval-gate",
     "task-decomposer",
     "context-budgeter",
     "telemetry-logger",
     "handbook-enforcer",
+    "eli5-architect",
     # Track B: TDD & Implementation (7)
     "tdd-spring-boot",
     "tdd-node-ts",
@@ -69,14 +70,14 @@ class TestSkillsCatalog(unittest.TestCase):
     def test_skills_directory_exists(self):
         self.assertTrue(SKILLS_DIR.exists(), f"Skills dir not found at {SKILLS_DIR}")
 
-    def test_all_28_skills_exist(self):
-        self.assertEqual(len(EXPECTED_28_SKILLS), 28)
-        for skill_name in EXPECTED_28_SKILLS:
+    def test_all_29_skills_exist(self):
+        self.assertEqual(len(EXPECTED_29_SKILLS), 29)
+        for skill_name in EXPECTED_29_SKILLS:
             skill_path = SKILLS_DIR / skill_name / "SKILL.md"
             self.assertTrue(skill_path.exists(), f"Missing skill file: {skill_path}")
 
     def test_skill_frontmatter_and_structure(self):
-        for skill_name in EXPECTED_28_SKILLS:
+        for skill_name in EXPECTED_29_SKILLS:
             skill_path = SKILLS_DIR / skill_name / "SKILL.md"
             content = skill_path.read_text(encoding="utf-8")
 
@@ -94,7 +95,7 @@ class TestSkillsCatalog(unittest.TestCase):
             self.assertIn("## Quality Gate & Verification Checklist", body, f"{skill_name} missing verification checklist")
 
     def test_anti_bloat_zero_emojis(self):
-        for skill_name in EXPECTED_28_SKILLS:
+        for skill_name in EXPECTED_29_SKILLS:
             skill_path = SKILLS_DIR / skill_name / "SKILL.md"
             content = skill_path.read_text(encoding="utf-8")
             emojis_found = EMOJI_PATTERN.findall(content)

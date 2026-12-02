@@ -20,7 +20,7 @@ def link_global(
     dry_run: bool = False,
     config_dir: Optional[Path] = None,
 ) -> Dict[str, Any]:
-    """Mount the 28 SDLC skills and 15 specialist agents into the global AGY configuration directory."""
+    """Mount the 29 SDLC skills and 15 specialist agents into the global AGY configuration directory."""
     base_dir = config_dir or get_global_config_dir()
     skills_dest = base_dir / "skills"
     agents_dest = base_dir / "agents"

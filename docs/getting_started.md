@@ -2,7 +2,7 @@
 
 ## Overview
 
-AGYToolkit is the sovereign multi-agent software development lifecycle (SDLC) framework and operating system for Google Antigravity (AGY). It provides deterministic governance, test-driven development (TDD) guardrails, a 15-agent specialist matrix, 28 progressive skills, and lifecycle hooks that keep autonomous agent teams aligned, verifiable, and free of AI clutter.
+AGYToolkit is the sovereign multi-agent software development lifecycle (SDLC) framework and operating system for Google Antigravity (AGY). It provides deterministic governance, test-driven development (TDD) guardrails, a 15-agent specialist matrix, 29 progressive skills, and lifecycle hooks that keep autonomous agent teams aligned, verifiable, and free of AI clutter.
 
 ---
 
@@ -98,7 +98,7 @@ agy-toolkit init ../payment-service --name payment-service --template python-fas
 
 ## Updating an Existing Downstream Project
 
-As AGYToolkit releases improvements to its 28 skills, 15 agent prompts, or lifecycle hook scripts, existing projects can pull these updates non-destructively:
+As AGYToolkit releases improvements to its 29 skills, 15 agent prompts, or lifecycle hook scripts, existing projects can pull these updates non-destructively:
 
 ### Command Syntax
 ```bash
@@ -132,7 +132,7 @@ my-service/
 │   ├── agents/                   # 15 Universal Specialist Subagents
 │   ├── hooks/                    # Lifecycle hook scripts (PS1 and Bash)
 │   ├── hooks.json                # PreToolUse, PostToolUse, SessionStart event triggers
-│   ├── skills/                   # 28 Progressive SDLC Skills
+│   ├── skills/                   # 29 Progressive SDLC Skills
 │   └── memory/                   # Dual-tier memory system
 │       ├── active-session.md     # (Gitignored) Local working memory (<= 1 KB)
 │       ├── decisions.md          # (Committed) Permanent architectural decisions (<= 3 KB)
@@ -183,7 +183,7 @@ agy-toolkit doctor --strict
 ```
 
 ### 2. Global Machine-Wide Installation (`link-global`)
-Mounts all 28 skills and 15 agents into `~/.gemini/config/` so any project opened in Antigravity can discover them:
+Mounts all 29 skills and 15 agents into `~/.gemini/config/` so any project opened in Antigravity can discover them:
 ```bash
 agy-toolkit link-global
 

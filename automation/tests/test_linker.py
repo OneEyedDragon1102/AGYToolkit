@@ -24,7 +24,7 @@ class TestGlobalLinker(unittest.TestCase):
         """Verify dry run calculates counts without writing to disk."""
         stats = link_global(mode="copy", dry_run=True, config_dir=self.config_dir)
         self.assertTrue(stats["dry_run"])
-        self.assertEqual(stats["skills_linked"], 28)
+        self.assertEqual(stats["skills_linked"], 29)
         self.assertEqual(stats["agents_linked"], 15)
         # Verify nothing written
         self.assertFalse((self.config_dir / "skills").exists())
@@ -32,19 +32,19 @@ class TestGlobalLinker(unittest.TestCase):
     def test_link_global_copy_mode(self):
         """Verify copy mode mounts all skills and agents."""
         stats = link_global(mode="copy", dry_run=False, config_dir=self.config_dir)
-        self.assertEqual(stats["skills_linked"], 28)
+        self.assertEqual(stats["skills_linked"], 29)
         self.assertEqual(stats["agents_linked"], 15)
         self.assertEqual(len(stats["errors"]), 0)
 
         skills = list((self.config_dir / "skills").glob("*/SKILL.md"))
         agents = list((self.config_dir / "agents").glob("*.md"))
-        self.assertEqual(len(skills), 28)
+        self.assertEqual(len(skills), 29)
         self.assertEqual(len(agents), 15)
 
     def test_link_global_symlink_mode(self):
         """Verify symlink mode succeeds or safely falls back to copy on Windows."""
         stats = link_global(mode="symlink", dry_run=False, config_dir=self.config_dir)
-        self.assertEqual(stats["skills_linked"], 28)
+        self.assertEqual(stats["skills_linked"], 29)
         self.assertEqual(stats["agents_linked"], 15)
         self.assertEqual(len(stats["errors"]), 0)
 

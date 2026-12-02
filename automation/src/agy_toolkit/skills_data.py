@@ -1,6 +1,6 @@
 """AGYToolkit Skills Catalog Metadata.
 
-Defines the 28 progressive SDLC skills organized across 5 engineering tracks.
+Defines the 29 progressive SDLC skills organized across 5 engineering tracks.
 """
 
 SKILL_TRACKS = {
@@ -11,6 +11,7 @@ SKILL_TRACKS = {
         ("context-budgeter", "Manages token budgets and offloads volatile data"),
         ("telemetry-logger", "Structures execution logs and cross-agent handoffs"),
         ("handbook-enforcer", "Enforces repository guidelines and coding rules"),
+        ("eli5-architect", "Simplifies code and architectures into ELI5 visual diagrams"),
     ],
     "Track B: TDD & Implementation": [
         ("tdd-spring-boot", "Red-Green-Refactor TDD for Java 23 / Spring Boot"),

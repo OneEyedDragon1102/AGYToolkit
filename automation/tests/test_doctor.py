@@ -128,7 +128,7 @@ class TestDoctorDiagnostics(unittest.TestCase):
         # Skills
         skills_dir = agents_dir / "skills"
         skills_dir.mkdir(parents=True)
-        for i in range(1, 29):
+        for i in range(1, 30):
             d = skills_dir / f"skill-{i}"
             d.mkdir()
             (d / "SKILL.md").write_text("---", encoding="utf-8")

@@ -370,7 +370,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
     skills_dir = target / ".agents" / "skills"
     if skills_dir.exists():
         skill_count = len(list(skills_dir.glob("*/SKILL.md")))
-        if skill_count >= 28:
+        if skill_count >= 29:
             results.append(
                 CheckResult(
                     category="Skills",
@@ -385,8 +385,8 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                     category="Skills",
                     name="Progressive Skills Catalog",
                     status="WARN",
-                    details=f"Found {skill_count}/28 progressive skills",
-                    remediation="Run 'agy-toolkit init' to install all 28 skills.",
+                    details=f"Found {skill_count}/29 progressive skills",
+                    remediation="Run 'agy-toolkit init' to install all 29 skills.",
                 )
             )
     else:
