@@ -2,7 +2,7 @@
 
 > **The Sovereign Multi-Agent AI Development Framework & SDLC Operating System for Google Antigravity (AGY).**
 
-`AGYToolkit` is an enterprise-grade multi-agent governance and development framework. It provides deterministic lifecycle hooks, strict quality gates, a universal 15-specialist agent matrix, 28 progressive SDLC skills, and a budget-governed memory system to empower autonomous agent swarms in delivering production-grade software across any repository.
+`AGYToolkit` is an enterprise-grade multi-agent governance and development framework. It provides deterministic lifecycle hooks, strict quality gates, a universal 15-specialist agent matrix, 29 progressive SDLC skills, and a budget-governed memory system to empower autonomous agent swarms in delivering production-grade software across any repository.
 
 ---
 
@@ -12,7 +12,7 @@
 flowchart TD
     subgraph Mind [The Orchestrator: AGY Runtime]
         Agent[Antigravity Primary Agent]
-        Skills[28 Progressive SDLC Skills Library]
+        Skills[29 Progressive SDLC Skills Library]
         Hooks[Lifecycle Hooks: PowerShell + Bash]
         Swarm[15 Governed Specialist Subagents]
     end
@@ -50,7 +50,7 @@ flowchart TD
    - `orchestrator`, `planner-architect`, `spring-boot-engineer`, `node-ts-engineer`, `python-automation-lead`, `frontend-ui-engineer`, `database-architect`, `tdd-specialist`, `security-auditor`, `code-reviewer`, `anti-bloat-sentinel`, `git-craftsman`, `docs-librarian`, `context-budget-guard`, `dependency-curator`.
    - Each agent operates under the Single Responsibility Principle with strict handoff contracts, workspace isolation modes (`inherit`, `branch`, `share`), and explicit Definitions of Done.
 
-2. **28 Progressive SDLC Skills**:
+2. **29 Progressive SDLC Skills**:
    - Loaded on demand to conserve prompt tokens. Organized into 5 engineering tracks: Planning & Architecture, TDD & Implementation, Review & Quality Gates, Git & CI/CD, and Meta-Framework Extensibility (including on-demand domain skill/agent authoring).
 
 3. **Lifecycle Hooks (`hooks.json`)**:
@@ -116,7 +116,7 @@ pip install -e .
 # Run environment & governance health audit
 agy-toolkit doctor
 
-# Mount all 28 skills and 15 agents machine-wide into ~/.gemini/config/
+# Mount all 29 skills and 15 agents machine-wide into ~/.gemini/config/
 agy-toolkit link-global
 
 # List available turnkey production stack templates
@@ -190,7 +190,7 @@ agy-toolkit swarm worker --run-once
 # Run autonomous PR review and diff audit locally
 agy-toolkit pr-review --base origin/main
 
-# List all 28 progressive SDLC skills across 5 tracks
+# List all 29 progressive SDLC skills across 5 tracks
 agy-toolkit --list-skills
 
 # List all 15 universal specialist subagents
@@ -216,7 +216,7 @@ AGYToolkit/
 │   │   ├── agents/              # 15 Universal Specialist Subagents (Markdown specs)
 │   │   ├── hooks/               # Lifecycle hook scripts (PS1 + Bash)
 │   │   ├── hooks.json           # Active AGY event hook triggers
-│   │   ├── skills/              # 28 Progressive SDLC Skills
+│   │   ├── skills/              # 29 Progressive SDLC Skills
 │   │   └── memory/              # Memory templates (active-session, decisions, volatile-bus)
 │   ├── rules/
 │   │   ├── GEMINI.md.template   # Injected project rules
@@ -235,7 +235,7 @@ AGYToolkit/
     ├── mcp_server.md            # Native Antigravity MCP Server setup & 23-tool reference
     ├── ci_cd_governance.md      # CI/CD pipeline and PR review bot guide
     ├── specialist_agents.md     # In-depth reference for all 15 agents
-    ├── skills_catalog.md        # Comprehensive catalog of all 28 skills
+    ├── skills_catalog.md        # Comprehensive catalog of all 29 skills
     ├── memory_system.md         # Triple-tier memory engine, auto-compact, FTS5 knowledge search & event bus
     ├── v1_0_architecture_guide.md# 1.0 Master architecture & real-time CDC platform guide
     └── core_tools.md            # AGY tool definitions and parameter reference

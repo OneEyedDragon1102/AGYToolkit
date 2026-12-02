@@ -61,7 +61,7 @@ class TestCLI(unittest.TestCase):
         with redirect_stdout(f):
             print_skills()
         out = f.getvalue()
-        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (28 Skills across 5 Tracks)", out)
+        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (29 Skills across 5 Tracks)", out)
         self.assertIn("adr-architect", out)
         self.assertIn("skill-author", out)
 
@@ -84,7 +84,7 @@ class TestCLI(unittest.TestCase):
         with redirect_stdout(f):
             main(["--list-skills"])
         out = f.getvalue()
-        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (28 Skills across 5 Tracks)", out)
+        self.assertIn("[AGYToolkit] Progressive SDLC Skills Catalog (29 Skills across 5 Tracks)", out)
 
     def test_main_with_mcp_export_schemas(self):
         with tempfile.TemporaryDirectory() as tmp:

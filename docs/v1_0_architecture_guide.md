@@ -17,7 +17,7 @@ flowchart TD
     subgraph AntigravityEngine [The Antigravity Orchestrator]
         LeadOrchestrator[Primary Lead Orchestrator: Master Conductor]
         SpecialistMatrix[15 Governed Specialist Subagents]
-        SkillsCatalog[28 Progressive SDLC Skills Library]
+        SkillsCatalog[29 Progressive SDLC Skills Library]
         HooksEngine[Deterministic Lifecycle Hooks Engine]
     end
 
@@ -71,7 +71,7 @@ Operates under the Single Responsibility Principle with strict handoff boundarie
 14. `context-budget-guard`: Token conservation and memory budget enforcement.
 15. `dependency-curator`: Dependency vulnerability scanning and version management.
 
-### Pillar 2: 28 Progressive SDLC Skills Library
+### Pillar 2: 29 Progressive SDLC Skills Library
 Organized into 5 engineering tracks: Planning & Architecture, TDD & Implementation, Review & Quality Gates, Git & CI/CD, and Meta-Framework Extensibility.
 
 ### Pillar 3: Deterministic Lifecycle Hooks (`hooks.json`)

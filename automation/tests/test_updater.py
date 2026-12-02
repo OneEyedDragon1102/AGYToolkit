@@ -56,7 +56,7 @@ class TestUpdater(unittest.TestCase):
 
         report = update_project(self.target)
         self.assertTrue(report.success)
-        self.assertEqual(report.skills_updated, 28)
+        self.assertEqual(report.skills_updated, 29)
         self.assertEqual(report.agents_updated, 15)
         self.assertEqual(report.hooks_updated, 12)
 
@@ -145,7 +145,7 @@ class TestUpdater(unittest.TestCase):
         report = UpdateReport(
             target_path=str(self.target),
             success=True,
-            skills_updated=28,
+            skills_updated=29,
             agents_updated=15,
             hooks_updated=4,
             rules_preserved=True,
@@ -155,7 +155,7 @@ class TestUpdater(unittest.TestCase):
         )
         formatted = format_update_report(report)
         self.assertIn("Update Summary", formatted)
-        self.assertIn("28", formatted)
+        self.assertIn("29", formatted)
         self.assertIn("15", formatted)
         self.assertIn("Preserved", formatted)
 

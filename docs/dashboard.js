@@ -40,7 +40,7 @@ const DEFAULT_SNAPSHOT = {
     recent_events: []
   },
   agents_count: 15,
-  skills_count: 28
+  skills_count: 29
 };
 
 const AGENTS_LIST = [

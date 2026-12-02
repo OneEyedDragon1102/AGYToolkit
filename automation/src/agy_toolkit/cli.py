@@ -204,7 +204,7 @@ def handle_link_global(args):
     stats = link_global(mode=mode, dry_run=dry_run)
     print("\n Results:")
     print(f"   - Destination: {stats['config_dir']}")
-    print(f"   - Skills mounted: {stats['skills_linked']}/28")
+    print(f"   - Skills mounted: {stats['skills_linked']}/29")
     print(f"   - Agents mounted: {stats['agents_linked']}/15")
     if stats["errors"]:
         print(f"   - Errors encountered: {len(stats['errors'])}")
@@ -513,7 +513,7 @@ def main(argv: List[str] = None):
     parser.add_argument(
         "--list-skills",
         action="store_true",
-        help="List all 28 progressive SDLC skills in AGYToolkit",
+        help="List all 29 progressive SDLC skills in AGYToolkit",
     )
     parser.add_argument(
         "--list-templates",
