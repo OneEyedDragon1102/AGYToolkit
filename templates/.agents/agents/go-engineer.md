@@ -6,6 +6,7 @@ recommendedWorkspace: branch
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: true
+skills: tdd-go, go-service-generator, api-contract-checker, concurrency-auditor
 ---
 
 # Go Backend Specialist

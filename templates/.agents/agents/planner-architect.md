@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: adr-architect, task-decomposer, plan-approval-gate, api-contract-checker
 ---
 
 # System and ADR Architect

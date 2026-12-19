@@ -102,6 +102,42 @@ class TestAntiBloatHook(unittest.TestCase):
         self.assertEqual(res.get("decision"), "deny")
         self.assertIn("monolithic file", res.get("reason", "").lower())
 
+    def test_blocks_emojis_in_edit_file_edits_array(self):
+        rocket = chr(0x1F680)
+        payload = {
+            "toolCall": {
+                "name": "edit_file",
+                "args": {
+                    "Path": "src/handler.ts",
+                    "Edits": [
+                        {"Target": "const a = 1;", "Replacement": f"const a = 1; // {rocket}"}
+                    ],
+                },
+            }
+        }
+        res = run_powershell_hook("anti-bloat-check.ps1", payload)
+        self.assertEqual(res.get("decision"), "deny")
+        self.assertIn("emojis detected", res.get("reason", "").lower())
+
+    def test_blocks_edit_file_exceeding_600_lines(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "big.ts"
+            target.write_text("\n".join([f"const x{i} = {i};" for i in range(595)]), encoding="utf-8")
+            payload = {
+                "cwd": tmp,
+                "toolCall": {
+                    "name": "edit_file",
+                    "args": {
+                        "Path": "big.ts",
+                        "Target": "const x594 = 594;",
+                        "Replacement": "\n".join([f"const extra{i} = {i};" for i in range(15)]),
+                    },
+                },
+            }
+            res = run_powershell_hook("anti-bloat-check.ps1", payload)
+            self.assertEqual(res.get("decision"), "deny")
+            self.assertIn("600", res.get("reason", ""))
+
     def test_blocks_emojis_in_yaml_and_sql(self):
         rocket = chr(0x1F680)
         for ext in ["yml", "yaml", "sql", "json", "sh", "ps1"]:
@@ -156,9 +192,35 @@ class TestBranchRuleHook(unittest.TestCase):
         res = run_powershell_hook("enforce-branch-rule.ps1", payload)
         self.assertEqual(res.get("decision"), "allow")
 
+    def test_blocks_blanket_git_add_dot(self):
+        for cmd in ["git add .", "git add -A", "git add --all"]:
+            payload = {
+                "toolCall": {
+                    "name": "run_command",
+                    "args": {"CommandLine": cmd},
+                }
+            }
+            res = run_powershell_hook("enforce-branch-rule.ps1", payload)
+            self.assertEqual(res.get("decision"), "deny", f"Expected deny for {cmd}")
+            self.assertIn("selective stager", res.get("reason", "").lower())
+
+    def test_blocks_commit_on_main_using_payload_cwd(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            subprocess.run(["git", "init", "-b", "main"], cwd=tmp, check=True, capture_output=True)
+            payload = {
+                "cwd": tmp,
+                "toolCall": {
+                    "name": "run_command",
+                    "args": {"CommandLine": "git commit -m 'test'"},
+                },
+            }
+            res = run_powershell_hook("enforce-branch-rule.ps1", payload)
+            self.assertEqual(res.get("decision"), "deny")
+            self.assertIn("main", res.get("reason", "").lower())
+
 
 class TestAutoCompactMemoryHook(unittest.TestCase):
-    def test_allows_normal_tool_use(self):
+    def test_emits_valid_post_tool_use_empty_json(self):
         payload = {
             "toolCall": {
                 "name": "write_file",
@@ -166,7 +228,104 @@ class TestAutoCompactMemoryHook(unittest.TestCase):
             }
         }
         res = run_powershell_hook("auto-compact-memory.ps1", payload)
-        self.assertEqual(res.get("decision"), "allow")
+        self.assertEqual(res, {})
+
+
+class TestPlanApprovalAndLifecycleHooks(unittest.TestCase):
+    def test_plan_gate_allows_tests_and_markdown(self):
+        for p in ["README.md", "consumers/indexer/test/app.test.ts", "src/test/java/AppTest.java"]:
+            payload = {
+                "toolCall": {
+                    "name": "write_file",
+                    "args": {"Path": p, "Content": "test"},
+                }
+            }
+            res = run_powershell_hook("plan-approval-gate.ps1", payload)
+            self.assertEqual(res.get("decision"), "allow", f"Failed allow on {p}")
+
+    def test_plan_gate_denies_unapproved_prod_edit_and_allows_approved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-b", "feature/demo"], cwd=str(repo), check=True, capture_output=True)
+            art_dir = Path(tmp) / "brain"
+            art_dir.mkdir()
+            (art_dir / "implementation_plan.md").write_text("# Plan", encoding="utf-8")
+            tx = Path(tmp) / "transcript.jsonl"
+            tx.write_text('{"content":"draft"}\n', encoding="utf-8")
+
+            payload = {
+                "cwd": str(repo),
+                "artifactDirectoryPath": str(art_dir),
+                "transcriptPath": str(tx),
+                "toolCall": {
+                    "name": "write_file",
+                    "args": {"Path": str(repo / "src" / "app.ts"), "Content": "export const x = 1;"},
+                },
+            }
+            res_unapproved = run_powershell_hook("plan-approval-gate.ps1", payload)
+            self.assertEqual(res_unapproved.get("decision"), "deny")
+
+            tx.write_text('{"content":"[Approved] implementation_plan.md"}\n', encoding="utf-8")
+            res_approved = run_powershell_hook("plan-approval-gate.ps1", payload)
+            self.assertEqual(res_approved.get("decision"), "allow")
+
+    def test_stack_rule_tracking_and_injection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            art_dir = Path(tmp) / "brain"
+            art_dir.mkdir()
+            flush_payload = {
+                "artifactDirectoryPath": str(art_dir),
+                "toolCall": {
+                    "name": "read_file",
+                    "args": {"Path": "consumers/search-indexer/src/index.ts"},
+                },
+            }
+            flush_res = run_powershell_hook("flush-active-memory.ps1", flush_payload)
+            self.assertEqual(flush_res, {})
+
+            pre_payload = {"artifactDirectoryPath": str(art_dir), "invocationNum": 0}
+            inject_res = run_powershell_hook("inject-stack-rules.ps1", pre_payload)
+            steps = inject_res.get("injectSteps", [])
+            self.assertEqual(len(steps), 1)
+            self.assertIn("ts-tsx", steps[0]["systemMessage"]["systemMessage"])
+
+            # Second invocation is debounced
+            inject_res_2 = run_powershell_hook("inject-stack-rules.ps1", pre_payload)
+            self.assertEqual(inject_res_2.get("injectSteps", []), [])
+
+    def test_session_start_and_stop_gate(self):
+        start_res = run_powershell_hook("session-start.ps1", {})
+        self.assertTrue(len(start_res.get("injectSteps", [])) >= 1)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            subprocess.run(["git", "init", "-b", "feature/demo"], cwd=str(repo), check=True, capture_output=True)
+            (repo / "app.ts").write_text("export const x = 1;", encoding="utf-8")
+            tx = repo / "transcript.jsonl"
+            tx.write_text('{"name":"write_file","Path":"app.ts"}\n', encoding="utf-8")
+
+            stop_res = run_powershell_hook(
+                "stop-gate.ps1",
+                {
+                    "cwd": str(repo),
+                    "transcriptPath": str(tx),
+                    "terminationReason": "NO_TOOL_CALL",
+                    "continuationActive": False,
+                },
+            )
+            self.assertEqual(stop_res.get("decision"), "continue")
+
+            loop_guard = run_powershell_hook(
+                "stop-gate.ps1",
+                {
+                    "cwd": str(repo),
+                    "transcriptPath": str(tx),
+                    "terminationReason": "NO_TOOL_CALL",
+                    "continuationActive": True,
+                },
+            )
+            self.assertEqual(loop_guard.get("decision"), "allow")
 
 
 class TestSecretLeakSentinelHook(unittest.TestCase):

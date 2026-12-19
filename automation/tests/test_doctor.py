@@ -107,12 +107,30 @@ class TestDoctorDiagnostics(unittest.TestCase):
         (self.target / "AGENTS.md").write_text("instructions", encoding="utf-8")
         agents_dir = self.target / ".agents"
         agents_dir.mkdir(parents=True)
-        (agents_dir / "hooks.json").write_text(json.dumps({"hooks": {"PreToolUse": []}}), encoding="utf-8")
+        (agents_dir / "hooks.json").write_text(
+            json.dumps({"branch-guard": {"PreToolUse": []}, "stop-gate": {"Stop": []}}),
+            encoding="utf-8",
+        )
 
         hooks_dir = agents_dir / "hooks"
         hooks_dir.mkdir(parents=True)
-        for h in ["anti-bloat-check.ps1", "enforce-branch-rule.ps1", "plan-approval-gate.ps1", "flush-active-memory.ps1"]:
+        for h in [
+            "session-start.ps1",
+            "anti-bloat-check.ps1",
+            "enforce-branch-rule.ps1",
+            "plan-approval-gate.ps1",
+            "secret-leak-sentinel.ps1",
+            "inject-stack-rules.ps1",
+            "flush-active-memory.ps1",
+            "auto-compact-memory.ps1",
+            "stop-gate.ps1",
+        ]:
             (hooks_dir / h).write_text("# hook", encoding="utf-8")
+
+        stack_rules_dir = agents_dir / "rules" / "stacks"
+        stack_rules_dir.mkdir(parents=True)
+        for r in ["ts-tsx.md", "java-spring.md", "python.md", "go.md", "infra-config.md"]:
+            (stack_rules_dir / r).write_text("# stack rule", encoding="utf-8")
 
         # Agents
         subagents_dir = agents_dir / "agents"
@@ -149,11 +167,40 @@ class TestDoctorDiagnostics(unittest.TestCase):
         self.assertEqual(statuses_pop.get("Agent Instructions (AGENTS.md)"), "PASS")
         self.assertEqual(statuses_pop.get("Lifecycle Hooks Config (hooks.json)"), "PASS")
         self.assertEqual(statuses_pop.get("Lifecycle Hook Scripts"), "PASS")
+        self.assertEqual(statuses_pop.get("Scoped Stack Rules"), "PASS")
         self.assertEqual(statuses_pop.get("Specialist Agents Matrix"), "PASS")
         self.assertEqual(statuses_pop.get("Progressive Skills Catalog"), "PASS")
         self.assertEqual(statuses_pop.get("Active Session Budget"), "PASS")
         self.assertEqual(statuses_pop.get("Decisions Log Budget"), "PASS")
         self.assertEqual(statuses_pop.get("Gitignore Memory Exclusions"), "PASS")
+
+        hooks_check = [r for r in res_populated if r.name == "Lifecycle Hooks Config (hooks.json)"][0]
+        self.assertIn("PreToolUse", hooks_check.details)
+        self.assertIn("Stop", hooks_check.details)
+
+        # 3. Invalid hook event fails
+        (agents_dir / "hooks.json").write_text(
+            json.dumps({"bad-hook": {"FakeEvent": []}}),
+            encoding="utf-8",
+        )
+        res_bad = audit_governance(self.target)
+        bad_hooks = [r for r in res_bad if r.name == "Lifecycle Hooks Config (hooks.json)"][0]
+        self.assertEqual(bad_hooks.status, "FAIL")
+
+    def test_doctor_accepts_agents_dir_in_gitignore_or_local_exclude(self):
+        """Verify .agents/ in .gitignore or .git/info/exclude satisfies memory exclusion check."""
+        (self.target / ".gitignore").write_text(".agents/\nAGENTS.md\nGEMINI.md\n", encoding="utf-8")
+        res = audit_governance(self.target)
+        mem_check = [r for r in res if r.name == "Gitignore Memory Exclusions"][0]
+        self.assertEqual(mem_check.status, "PASS")
+
+        (self.target / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+        git_info = self.target / ".git" / "info"
+        git_info.mkdir(parents=True)
+        (git_info / "exclude").write_text(".agents/\n", encoding="utf-8")
+        res_local = audit_governance(self.target)
+        mem_local = [r for r in res_local if r.name == "Gitignore Memory Exclusions"][0]
+        self.assertEqual(mem_local.status, "PASS")
 
     def test_run_doctor_on_invalid_directory(self):
         """Test run_doctor handles non-existent paths gracefully."""

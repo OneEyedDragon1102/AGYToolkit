@@ -1,222 +1,11 @@
 """AGYToolkit Doctor - Diagnostic health and governance audit engine."""
 
 import json
-import shutil
-import subprocess
-import sys
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 
-
-@dataclass
-class CheckResult:
-    category: str
-    name: str
-    status: str  # PASS, WARN, FAIL
-    details: str
-    remediation: Optional[str] = None
-
-
-@dataclass
-class DoctorReport:
-    target_dir: str
-    results: List[CheckResult] = field(default_factory=list)
-
-    @property
-    def passed_count(self) -> int:
-        return sum(1 for r in self.results if r.status == "PASS")
-
-    @property
-    def warning_count(self) -> int:
-        return sum(1 for r in self.results if r.status == "WARN")
-
-    @property
-    def failure_count(self) -> int:
-        return sum(1 for r in self.results if r.status == "FAIL")
-
-    @property
-    def is_healthy(self) -> bool:
-        return self.failure_count == 0
-
-    def to_dict(self) -> Dict:
-        return {
-            "target_dir": self.target_dir,
-            "passed": self.passed_count,
-            "warnings": self.warning_count,
-            "failures": self.failure_count,
-            "is_healthy": self.is_healthy,
-            "checks": [
-                {
-                    "category": r.category,
-                    "name": r.name,
-                    "status": r.status,
-                    "details": r.details,
-                    "remediation": r.remediation,
-                }
-                for r in self.results
-            ],
-        }
-
-
-def _run_cmd(args: List[str]) -> Optional[str]:
-    """Execute a command and return stdout/stderr if successful."""
-    try:
-        proc = subprocess.run(
-            args,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            timeout=5,
-        )
-        out = (proc.stdout + " " + proc.stderr).strip()
-        return out if proc.returncode == 0 else None
-    except Exception:
-        return None
-
-
-def audit_toolchain() -> List[CheckResult]:
-    """Audit local host developer tools and runtimes."""
-    results = []
-
-    # 1. Python check
-    py_ver = sys.version.split()[0]
-    in_venv = sys.prefix != sys.base_prefix
-    if sys.version_info >= (3, 10):
-        venv_str = " (active venv)" if in_venv else " (global env)"
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Python Runtime",
-                status="PASS",
-                details=f"Python {py_ver}{venv_str}",
-            )
-        )
-    else:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Python Runtime",
-                status="FAIL",
-                details=f"Python {py_ver} is below required >= 3.10",
-                remediation="Install Python 3.12 or 3.10+.",
-            )
-        )
-
-    # 2. Node.js check
-    node_out = _run_cmd(["node", "-v"])
-    if node_out:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Node.js",
-                status="PASS",
-                details=node_out,
-            )
-        )
-    else:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Node.js",
-                status="WARN",
-                details="Node.js not detected in PATH",
-                remediation="Install Node.js 20+ for TypeScript & MCP sidecars.",
-            )
-        )
-
-    # 3. Java check
-    java_out = _run_cmd(["java", "-version"])
-    if java_out:
-        first_line = java_out.splitlines()[0] if java_out else "Installed"
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Java Development Kit",
-                status="PASS",
-                details=first_line,
-            )
-        )
-    else:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Java Development Kit",
-                status="WARN",
-                details="Java runtime not detected in PATH",
-                remediation="Install JDK 21 or 23 for Spring Boot microservices.",
-            )
-        )
-
-    # 4. Maven check
-    mvn_out = _run_cmd(["mvn", "-v"])
-    if mvn_out:
-        first_line = mvn_out.splitlines()[0] if mvn_out else "Installed"
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Apache Maven",
-                status="PASS",
-                details=first_line,
-            )
-        )
-    else:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Apache Maven",
-                status="WARN",
-                details="Maven not detected in PATH",
-                remediation="Install Maven 3.9+ for Java builds.",
-            )
-        )
-
-    # 5. Go check
-    go_out = _run_cmd(["go", "version"])
-    if go_out:
-        first_line = go_out.splitlines()[0] if go_out else "Installed"
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Go Runtime",
-                status="PASS",
-                details=first_line,
-            )
-        )
-    else:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Go Runtime",
-                status="WARN",
-                details="Go runtime not detected in PATH",
-                remediation="Install Go 1.22+ for Go backend microservices.",
-            )
-        )
-
-    # 6. Git check
-    git_out = _run_cmd(["git", "--version"])
-    if git_out:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Git Version Control",
-                status="PASS",
-                details=git_out,
-            )
-        )
-    else:
-        results.append(
-            CheckResult(
-                category="Toolchain",
-                name="Git Version Control",
-                status="FAIL",
-                details="Git not detected in PATH",
-                remediation="Install Git 2.40+.",
-            )
-        )
-
-    return results
+from agy_toolkit.doctor_toolchain import CheckResult, DoctorReport, audit_toolchain
+from agy_toolkit.exclusions import is_memory_excluded
 
 
 def audit_governance(target_path: Path) -> List[CheckResult]:
@@ -279,20 +68,51 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
         )
 
     # 2. Check hooks.json
+    valid_hook_events = {
+        "SessionStart",
+        "PreToolUse",
+        "PostToolUse",
+        "PreInvocation",
+        "PostInvocation",
+        "Stop",
+    }
     hooks_json = target / ".agents" / "hooks.json"
     if hooks_json.exists():
         try:
             with open(hooks_json, "r", encoding="utf-8") as f:
                 data = json.load(f)
-            events = list(data.get("hooks", {}).keys())
-            results.append(
-                CheckResult(
-                    category="Governance",
-                    name="Lifecycle Hooks Config (hooks.json)",
-                    status="PASS",
-                    details=f"Valid JSON with events: {', '.join(events)}",
+            events = []
+            if isinstance(data, dict):
+                if "hooks" in data and isinstance(data["hooks"], dict):
+                    events = sorted(data["hooks"].keys())
+                else:
+                    found_events = set()
+                    for hook_cfg in data.values():
+                        if isinstance(hook_cfg, dict):
+                            for k in hook_cfg.keys():
+                                if k != "enabled":
+                                    found_events.add(k)
+                    events = sorted(found_events)
+            invalid_events = [e for e in events if e not in valid_hook_events]
+            if invalid_events:
+                results.append(
+                    CheckResult(
+                        category="Governance",
+                        name="Lifecycle Hooks Config (hooks.json)",
+                        status="FAIL",
+                        details=f"Invalid hook events: {', '.join(invalid_events)}",
+                        remediation="Use valid Antigravity hook events in .agents/hooks.json.",
+                    )
                 )
-            )
+            else:
+                results.append(
+                    CheckResult(
+                        category="Governance",
+                        name="Lifecycle Hooks Config (hooks.json)",
+                        status="PASS",
+                        details=f"Valid JSON with events: {', '.join(events)}",
+                    )
+                )
         except Exception as e:
             results.append(
                 CheckResult(
@@ -317,10 +137,15 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
     # 3. Check hook scripts
     hooks_dir = target / ".agents" / "hooks"
     expected_hooks = [
+        "session-start.ps1",
         "anti-bloat-check.ps1",
         "enforce-branch-rule.ps1",
         "plan-approval-gate.ps1",
+        "secret-leak-sentinel.ps1",
+        "inject-stack-rules.ps1",
         "flush-active-memory.ps1",
+        "auto-compact-memory.ps1",
+        "stop-gate.ps1",
     ]
     if hooks_dir.exists():
         found_hooks = [h for h in expected_hooks if (hooks_dir / h).exists()]
@@ -334,14 +159,14 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                 )
             )
         else:
-            missing = set(expected_hooks) - set(found_hooks)
+            missing = sorted(set(expected_hooks) - set(found_hooks))
             results.append(
                 CheckResult(
                     category="Governance",
                     name="Lifecycle Hook Scripts",
                     status="FAIL",
                     details=f"Missing scripts: {', '.join(missing)}",
-                    remediation="Re-run 'agy-toolkit init' to restore hook scripts.",
+                    remediation="Re-run 'agy-toolkit update' to restore hook scripts.",
                 )
             )
     else:
@@ -355,11 +180,49 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
             )
         )
 
+    # 3b. Check file-triggered stack rule packs
+    stack_rules_dir = target / ".agents" / "rules" / "stacks"
+    expected_stack_rules = ["ts-tsx.md", "java-spring.md", "python.md", "go.md", "infra-config.md"]
+    if stack_rules_dir.exists():
+        found_rules = [r for r in expected_stack_rules if (stack_rules_dir / r).exists()]
+        if len(found_rules) == len(expected_stack_rules):
+            results.append(
+                CheckResult(
+                    category="Governance",
+                    name="Scoped Stack Rules",
+                    status="PASS",
+                    details=f"All {len(expected_stack_rules)} file-triggered stack rules present",
+                )
+            )
+        else:
+            missing_rules = sorted(set(expected_stack_rules) - set(found_rules))
+            results.append(
+                CheckResult(
+                    category="Governance",
+                    name="Scoped Stack Rules",
+                    status="WARN",
+                    details=f"Missing stack rules: {', '.join(missing_rules)}",
+                    remediation="Run 'agy-toolkit update' to install file-triggered stack rules.",
+                )
+            )
+    else:
+        results.append(
+            CheckResult(
+                category="Governance",
+                name="Scoped Stack Rules",
+                status="WARN",
+                details="Directory .agents/rules/stacks/ missing",
+                remediation="Run 'agy-toolkit update' to install file-triggered stack rules.",
+            )
+        )
+
     # 4. Check specialist agents
+    tmpl_agents_dir = Path(__file__).resolve().parent.parent.parent.parent / "templates" / ".agents" / "agents"
+    expected_agent_count = len(list(tmpl_agents_dir.glob("*.md"))) if tmpl_agents_dir.exists() else 16
     agents_dir = target / ".agents" / "agents"
     if agents_dir.exists():
         agent_count = len(list(agents_dir.glob("*.md")))
-        if agent_count >= 16:
+        if agent_count >= expected_agent_count:
             results.append(
                 CheckResult(
                     category="Agents",
@@ -374,8 +237,8 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                     category="Agents",
                     name="Specialist Agents Matrix",
                     status="WARN",
-                    details=f"Only {agent_count}/16 specialist agents found",
-                    remediation="Run 'agy-toolkit init' to install complete agent matrix.",
+                    details=f"Only {agent_count}/{expected_agent_count} specialist agents found",
+                    remediation="Run 'agy-toolkit update' to install complete agent matrix.",
                 )
             )
     else:
@@ -390,10 +253,12 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
         )
 
     # 5. Check progressive skills
+    tmpl_skills_dir = Path(__file__).resolve().parent.parent.parent.parent / "templates" / ".agents" / "skills"
+    expected_skill_count = len(list(tmpl_skills_dir.glob("*/SKILL.md"))) if tmpl_skills_dir.exists() else 31
     skills_dir = target / ".agents" / "skills"
     if skills_dir.exists():
         skill_count = len(list(skills_dir.glob("*/SKILL.md")))
-        if skill_count >= 31:
+        if skill_count >= expected_skill_count:
             results.append(
                 CheckResult(
                     category="Skills",
@@ -408,8 +273,8 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                     category="Skills",
                     name="Progressive Skills Catalog",
                     status="WARN",
-                    details=f"Found {skill_count}/31 progressive skills",
-                    remediation="Run 'agy-toolkit init' to install all 31 skills.",
+                    details=f"Found {skill_count}/{expected_skill_count} progressive skills",
+                    remediation="Run 'agy-toolkit update' to install all skills.",
                 )
             )
     else:
@@ -490,31 +355,26 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
             )
         )
 
-    # 7. Check gitignore exclusions
-    gitignore = target / ".gitignore"
-    if gitignore.exists():
-        content = gitignore.read_text(encoding="utf-8")
-        has_sess = ".agents/memory/active-session.md" in content
-        has_bus = ".agents/memory/volatile-bus/*" in content
-        if has_sess and has_bus:
-            results.append(
-                CheckResult(
-                    category="Memory",
-                    name="Gitignore Memory Exclusions",
-                    status="PASS",
-                    details="active-session.md and volatile-bus/ are gitignored",
-                )
+    # 7. Check gitignore / local git exclude exclusions
+    if is_memory_excluded(target):
+        results.append(
+            CheckResult(
+                category="Memory",
+                name="Gitignore Memory Exclusions",
+                status="PASS",
+                details="AGYToolkit memory/local files are excluded from git",
             )
-        else:
-            results.append(
-                CheckResult(
-                    category="Memory",
-                    name="Gitignore Memory Exclusions",
-                    status="FAIL",
-                    details="Memory files are not excluded in .gitignore",
-                    remediation="Add .agents/memory/active-session.md and .agents/memory/volatile-bus/* to .gitignore.",
-                )
+        )
+    elif (target / ".gitignore").exists():
+        results.append(
+            CheckResult(
+                category="Memory",
+                name="Gitignore Memory Exclusions",
+                status="FAIL",
+                details="Memory files are not excluded in .gitignore or .git/info/exclude",
+                remediation="Add .agents/ to .git/info/exclude or .agents/memory/ exclusions to .gitignore.",
             )
+        )
 
     return results
 

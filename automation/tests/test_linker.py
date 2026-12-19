@@ -30,16 +30,27 @@ class TestGlobalLinker(unittest.TestCase):
         self.assertFalse((self.config_dir / "skills").exists())
 
     def test_link_global_copy_mode(self):
-        """Verify copy mode mounts all skills and agents."""
+        """Verify copy mode mounts all skills, agents, and stack rules."""
         stats = link_global(mode="copy", dry_run=False, config_dir=self.config_dir)
         self.assertEqual(stats["skills_linked"], 31)
         self.assertEqual(stats["agents_linked"], 16)
+        self.assertEqual(stats["rules_linked"], 5)
+        self.assertEqual(stats["hooks_linked"], 0)
         self.assertEqual(len(stats["errors"]), 0)
 
         skills = list((self.config_dir / "skills").glob("*/SKILL.md"))
         agents = list((self.config_dir / "agents").glob("*.md"))
+        rules = list((self.config_dir / "rules" / "stacks").glob("*.md"))
         self.assertEqual(len(skills), 31)
         self.assertEqual(len(agents), 16)
+        self.assertEqual(len(rules), 5)
+
+    def test_link_global_with_hooks(self):
+        """Verify optional global hooks mounting when include_hooks=True."""
+        stats = link_global(mode="copy", dry_run=False, config_dir=self.config_dir, include_hooks=True)
+        self.assertEqual(stats["hooks_linked"], 19)
+        self.assertTrue((self.config_dir / "hooks.json").exists())
+        self.assertTrue((self.config_dir / "hooks" / "stop-gate.ps1").exists())
 
     def test_link_global_symlink_mode(self):
         """Verify symlink mode succeeds or safely falls back to copy on Windows."""

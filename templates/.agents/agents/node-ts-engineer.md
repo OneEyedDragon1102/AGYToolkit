@@ -6,6 +6,7 @@ recommendedWorkspace: branch
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: true
+skills: tdd-node-ts, api-contract-checker, concurrency-auditor, node-mcp-builder
 ---
 
 # Node and TypeScript Specialist

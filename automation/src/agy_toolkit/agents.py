@@ -12,6 +12,9 @@ from typing import Dict, List, Optional, Tuple
 TEMPLATES_AGENTS_DIR = (
     Path(__file__).resolve().parent.parent.parent.parent / "templates" / ".agents" / "agents"
 )
+TEMPLATES_SKILLS_DIR = (
+    Path(__file__).resolve().parent.parent.parent.parent / "templates" / ".agents" / "skills"
+)
 LEGACY_AGENTS_DIR = Path(__file__).resolve().parent.parent.parent.parent / "agents"
 WORKSPACE_AGENTS_DIR = Path.cwd() / ".agents" / "agents"
 
@@ -59,8 +62,10 @@ def parse_frontmatter(content: str) -> Tuple[Dict, str]:
             key, val = line.split(":", 1)
             key = key.strip()
             val = val.strip()
-            # Handle booleans
-            if val.lower() == "true":
+            # Handle booleans and comma-separated skill lists
+            if key == "skills":
+                metadata[key] = [item.strip() for item in val.split(",") if item.strip()]
+            elif val.lower() == "true":
                 metadata[key] = True
             elif val.lower() == "false":
                 metadata[key] = False
@@ -71,7 +76,7 @@ def parse_frontmatter(content: str) -> Tuple[Dict, str]:
     return metadata, body
 
 
-def validate_agent_spec(spec: Dict) -> List[str]:
+def validate_agent_spec(spec: Dict, available_skills: Optional[set] = None) -> List[str]:
     """Validate an agent specification dictionary against governance rules."""
     errors = []
 
@@ -88,12 +93,33 @@ def validate_agent_spec(spec: Dict) -> List[str]:
         if ws not in VALID_WORKSPACES:
             errors.append(f"Invalid recommendedWorkspace '{ws}': must be one of {VALID_WORKSPACES}")
 
+    if "skills" in spec:
+        skills_val = spec["skills"]
+        if not isinstance(skills_val, list) or not all(isinstance(s, str) and s.strip() for s in skills_val):
+            errors.append("Field 'skills' must be a list of non-empty skill names")
+        elif available_skills is not None:
+            unknown = [s for s in skills_val if s not in available_skills]
+            if unknown:
+                errors.append(f"Unknown bound skills: {', '.join(unknown)}")
+
     if "systemPrompt" in spec:
         prompt = spec["systemPrompt"]
         if EMOJI_PATTERN.search(prompt):
             errors.append("Anti-Bloat violation: System prompt contains emojis")
 
     return errors
+
+
+def get_available_skills(agents_dir: Optional[Path] = None) -> Optional[set]:
+    """Return available skill directory names adjacent to agents_dir or in templates."""
+    if agents_dir is not None:
+        sibling_skills = Path(agents_dir).parent / "skills"
+        if sibling_skills.exists():
+            return {p.name for p in sibling_skills.iterdir() if p.is_dir() and (p / "SKILL.md").exists()}
+        return None
+    if TEMPLATES_SKILLS_DIR.exists():
+        return {p.name for p in TEMPLATES_SKILLS_DIR.iterdir() if p.is_dir() and (p / "SKILL.md").exists()}
+    return None
 
 
 def load_agent(agent_name: str, agents_dir: Optional[Path] = None) -> Dict:
@@ -115,7 +141,7 @@ def load_agent(agent_name: str, agents_dir: Optional[Path] = None) -> Dict:
     else:
         raise FileNotFoundError(f"Agent definition not found for '{agent_name}' in {target_dir}")
 
-    errors = validate_agent_spec(spec)
+    errors = validate_agent_spec(spec, available_skills=get_available_skills(target_dir))
     if errors:
         raise ValueError(f"Invalid agent specification for '{agent_name}': {', '.join(errors)}")
 
@@ -131,6 +157,7 @@ def list_agents(agents_dir: Optional[Path] = None) -> List[Dict]:
     agents = []
     # Discover .md first, then .json
     seen_names = set()
+    available_skills = get_available_skills(target_dir)
 
     for file_path in sorted(target_dir.glob("*.md")):
         try:
@@ -139,7 +166,7 @@ def list_agents(agents_dir: Optional[Path] = None) -> List[Dict]:
             metadata, body = parse_frontmatter(content)
             spec = dict(metadata)
             spec["systemPrompt"] = body
-            if not validate_agent_spec(spec) and spec["name"] not in seen_names:
+            if not validate_agent_spec(spec, available_skills=available_skills) and spec["name"] not in seen_names:
                 agents.append(spec)
                 seen_names.add(spec["name"])
         except Exception:
@@ -149,7 +176,7 @@ def list_agents(agents_dir: Optional[Path] = None) -> List[Dict]:
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 spec = json.load(f)
-            if not validate_agent_spec(spec) and spec["name"] not in seen_names:
+            if not validate_agent_spec(spec, available_skills=available_skills) and spec["name"] not in seen_names:
                 agents.append(spec)
                 seen_names.add(spec["name"])
         except Exception:

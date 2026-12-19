@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: tdd-node-ts, tdd-spring-boot, tdd-python, tdd-go, coverage-verifier
 ---
 
 # Test-Driven Development Lead

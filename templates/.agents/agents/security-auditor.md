@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: false
 enableSubagentTools: false
 enableMCPTools: false
+skills: security-scanner
 ---
 
 # Vulnerability and Secret Auditor

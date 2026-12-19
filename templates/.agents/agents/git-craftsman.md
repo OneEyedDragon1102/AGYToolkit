@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: branch-manager, selective-stager, commit-craft, ci-pipeline-validator, release-packager
 ---
 
 # Git and Release Governor

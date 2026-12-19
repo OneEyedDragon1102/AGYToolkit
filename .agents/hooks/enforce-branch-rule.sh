@@ -1,24 +1,47 @@
 #!/usr/bin/env bash
-# Enforces that no git commits are made directly on 'main' branch
+# Enforces branch isolation (no commits/pushes on main) and selective staging (no git add . / -A)
+set -euo pipefail
 
-input_json=$(cat)
-
-if [ -z "$input_json" ]; then
-    echo '{"decision": "allow"}'
-    exit 0
+INPUT_JSON=$(cat)
+if [ -z "$INPUT_JSON" ]; then
+  echo '{"decision": "allow"}'
+  exit 0
 fi
 
-tool_name=$(echo "$input_json" | grep -o '"name": *"[^"]*"' | head -1 | cut -d'"' -f4)
-cmd_line=$(echo "$input_json" | grep -o '"CommandLine": *"[^"]*"' | head -1 | cut -d'"' -f4)
-
-if [ "$tool_name" = "run_command" ]; then
-    if echo "$cmd_line" | grep -Eq "git\s+commit|git\s+push\s+.*main"; then
-        current_branch=$(git branch --show-current 2>/dev/null)
-        if [ "$current_branch" = "main" ]; then
-            echo '{"decision": "deny", "reason": "Branch Rule Violation: Direct commits or pushes to main are strictly forbidden. Switch to a feature branch."}'
-            exit 0
-        fi
-    fi
+PY_BIN=$(command -v python3 || command -v python || true)
+if [ -z "$PY_BIN" ]; then
+  echo '{"decision": "allow"}'
+  exit 0
 fi
 
-echo '{"decision": "allow"}'
+"$PY_BIN" - <<<"$INPUT_JSON" <<'PY'
+import json, os, re, subprocess, sys
+
+try:
+    payload = json.load(sys.stdin)
+except Exception:
+    print('{"decision": "allow"}')
+    sys.exit(0)
+
+tc = payload.get("toolCall", {})
+if tc.get("name") == "run_command":
+    cmd = (tc.get("args", {}).get("CommandLine") or "").strip()
+    work_dir = payload.get("cwd") or os.getcwd()
+    m = re.search(r'git\s+-C\s+"([^"]+)"|git\s+-C\s+([^\s;]+)', cmd)
+    if m:
+        cand = m.group(1) or m.group(2)
+        if cand and os.path.exists(cand):
+            work_dir = cand
+
+    if re.search(r'git\s+(?:-C\s+\S+\s+)?add\s+(?:[^\r\n;|&]*\s)?(\.(?:\s|$|[;|&])|-A(?:\s|$|[;|&])|--all(?:\s|$|[;|&]))', cmd):
+        print(json.dumps({"decision": "deny", "reason": "Selective Stager Violation: Blanket 'git add .' or 'git add -A' is forbidden. Stage verified files explicitly by path."}))
+        sys.exit(0)
+
+    if re.search(r'git\s+(?:-C\s+\S+\s+)?commit|git\s+(?:-C\s+\S+\s+)?push\s+.*(?:\bmain\b|\bmaster\b)', cmd):
+        branch = subprocess.run(["git", "-C", work_dir, "branch", "--show-current"], capture_output=True, text=True).stdout.strip()
+        if branch in ("main", "master"):
+            print(json.dumps({"decision": "deny", "reason": f"Branch Rule Violation: Direct commits or pushes to '{branch}' are strictly forbidden. Switch to a feature branch (feature/<name>)."}))
+            sys.exit(0)
+
+print('{"decision": "allow"}')
+PY

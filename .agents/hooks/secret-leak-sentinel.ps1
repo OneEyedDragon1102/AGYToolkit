@@ -18,12 +18,18 @@ try {
     if ($toolName -eq "run_command" -and $args.CommandLine) {
         $cmd = $args.CommandLine.Trim()
 
-        # Check if the command is a git commit or staging sensitive env files
-        $isCommit = $cmd -match "git\s+commit"
-        $isStagingEnv = $cmd -match "git\s+add\s+.*\.env($|\s)"
+        $workDir = if ($payload.cwd) { $payload.cwd } else { (Get-Location).Path }
+        if ($cmd -match "git\s+-C\s+`"([^`"]+)`"" -or $cmd -match "git\s+-C\s+([^\s;]+)") {
+            $candidate = $matches[1]
+            if (Test-Path $candidate) {
+                $workDir = $candidate
+            }
+        }
+
+        $isCommit = $cmd -match "git\s+(?:-C\s+\S+\s+)?commit"
+        $isStagingEnv = $cmd -match "git\s+(?:-C\s+\S+\s+)?add\s+.*\.env($|\s)"
 
         if ($isStagingEnv) {
-            # Staging raw .env directly
             if ($cmd -notmatch "\.env\.(example|template|sample)") {
                 $response = @{
                     decision = "deny"
@@ -36,7 +42,7 @@ try {
 
         if ($isCommit) {
             # 1. Sensitive Filenames Gate
-            $stagedFiles = (git diff --cached --name-only 2>$null)
+            $stagedFiles = (git -C $workDir diff --cached --name-only 2>$null)
             if ($stagedFiles) {
                 $fileList = $stagedFiles -split "\r?\n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
                 $sensitiveFilePatterns = @(
@@ -69,7 +75,7 @@ try {
             }
 
             # 2. Inspect Staged Diff for Sensitive Content
-            $diffOutput = (git diff --cached -U0 2>$null)
+            $diffOutput = (git -C $workDir diff --cached -U0 2>$null)
             if ($diffOutput) {
                 $diffLines = $diffOutput -split "\r?\n"
                 $addedLines = $diffLines | Where-Object { $_ -match '^\+[^+]' }
@@ -111,7 +117,6 @@ try {
                         $val = $matches[2].Trim()
                         $lowerVal = $val.ToLower()
 
-                        # Check if placeholder or variable substitution
                         $isPlaceholder = $false
                         if ($val.StartsWith("`$") -or $val.StartsWith("<") -or $val.StartsWith("{{") -or $val.StartsWith("%")) {
                             $isPlaceholder = $true

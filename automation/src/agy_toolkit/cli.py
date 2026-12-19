@@ -124,6 +124,7 @@ def handle_init(args):
         stack=stack,
         mode=mode,
         template=template,
+        local_exclude=getattr(args, "local_exclude", False),
     )
 
     print(f"\n Success! Workspace provisioned with:")
@@ -147,6 +148,7 @@ def handle_update(args) -> int:
         target_path=target,
         dry_run=dry_run,
         force_rules=force_rules,
+        local_exclude=getattr(args, "local_exclude", False),
     )
 
     if getattr(args, "json", False):
@@ -194,6 +196,7 @@ def handle_dashboard(args):
 def handle_link_global(args):
     mode = args.mode or "copy"
     dry_run = getattr(args, "dry_run", False)
+    include_hooks = getattr(args, "with_hooks", False)
 
     prefix = "[DRY-RUN] " if dry_run else ""
     print("=" * 65)
@@ -201,11 +204,14 @@ def handle_link_global(args):
     print(f" Mode: {mode}")
     print("=" * 65)
 
-    stats = link_global(mode=mode, dry_run=dry_run)
+    stats = link_global(mode=mode, dry_run=dry_run, include_hooks=include_hooks)
     print("\n Results:")
     print(f"   - Destination: {stats['config_dir']}")
     print(f"   - Skills mounted: {stats['skills_linked']}/31")
     print(f"   - Agents mounted: {stats['agents_linked']}/16")
+    print(f"   - Stack rules mounted: {stats['rules_linked']}")
+    if include_hooks:
+        print(f"   - Hooks mounted: {stats['hooks_linked']}")
     if stats["errors"]:
         print(f"   - Errors encountered: {len(stats['errors'])}")
         for err in stats["errors"]:
@@ -368,12 +374,14 @@ def main(argv: List[str] = None):
     init_parser.add_argument("--mode", choices=["feature", "spike", "quickfix"], default="feature", help="Operational mode")
     init_parser.add_argument("--template", help="Turnkey production starter template (e.g. spring-boot-hexagonal, node-clean-ts, python-fastapi, go-clean-http)")
     init_parser.add_argument("--list-templates", action="store_true", help="List available turnkey production stack templates")
+    init_parser.add_argument("--local-exclude", action="store_true", help="Exclude AGYToolkit files in .git/info/exclude instead of tracked .gitignore")
 
     # update subcommand
     update_parser = subparsers.add_parser("update", help="Update skills, agents, and hooks in an existing downstream repository")
     update_parser.add_argument("path", nargs="?", default=".", help="Target project directory path (default: current dir)")
     update_parser.add_argument("--dry-run", action="store_true", help="Simulate update and preview changes without writing")
     update_parser.add_argument("--force-rules", action="store_true", help="Force refresh GEMINI.md and AGENTS.md rules from latest templates")
+    update_parser.add_argument("--local-exclude", action="store_true", help="Exclude AGYToolkit files in .git/info/exclude instead of tracked .gitignore")
     update_parser.add_argument("--json", action="store_true", help="Output update report as JSON")
 
     # doctor subcommand
@@ -394,6 +402,7 @@ def main(argv: List[str] = None):
     link_parser = subparsers.add_parser("link-global", help="Mount skills and agents to ~/.gemini/config/ for global discovery")
     link_parser.add_argument("--mode", choices=["copy", "symlink"], default="copy", help="Mount method (default: copy)")
     link_parser.add_argument("--dry-run", action="store_true", help="Simulate mounting without writing")
+    link_parser.add_argument("--with-hooks", action="store_true", help="Also mount global hooks.json and lifecycle hook scripts")
 
     # memory subcommand
     mem_parser = subparsers.add_parser("memory", help="Inspect and govern tiered agent memory budgets")

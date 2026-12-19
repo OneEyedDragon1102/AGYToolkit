@@ -46,3 +46,11 @@ To ensure high-signal, enterprise-grade code quality:
 2. **No Monolithic Single-File Dumps**: Code must be modularized into appropriate packages, classes, and helper modules.
 3. **No Conversational Comments**: Comments must be concise technical documentation only. Prohibit narrative agent chatter (e.g., "Now we do this...", "Let's make sure that...").
 4. **Plan-Approval Gate**: No code changes without an explicit, approved implementation plan.
+
+## Persona, Skill & Rule Execution Protocol
+
+1. **Run Doctor First**: Execute `agy-toolkit doctor` before beginning feature work and resolve any governance failures.
+2. **Persona Delegation (`.agents/agents/orchestrator.md`)**: Register and delegate non-trivial tasks to domain personas via `define_subagent` / `invoke_subagent` (`Workspace: 'branch'` or `'share'` for writers; read-only for reviewers/auditors).
+3. **Load Bound Skills**: Every persona must read its bound `.agents/skills/<skill>/SKILL.md` files before executing TDD, code review, security scans, or git staging.
+4. **File-Triggered Stack Rules**: Apply scoped `.agents/rules/stacks/*.md` rules whenever touching `.ts`/`.tsx`, `.java`, `.py`, `.go`, or infra/script files.
+5. **Memory & PowerShell Hygiene**: Update `.agents/memory/active-session.md` and `decisions.md` before final review. Keep Windows scripts compatible with PowerShell 5.1.
