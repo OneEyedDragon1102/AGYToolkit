@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: security-scanner, ci-pipeline-validator
 ---
 
 # Package and Supply-Chain Curator

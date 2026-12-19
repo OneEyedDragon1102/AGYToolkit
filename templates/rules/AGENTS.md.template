@@ -8,6 +8,8 @@ You are collaborating on `{{PROJECT_NAME}}`, governed by the AGYToolkit Sovereig
 When performing development tasks in this workspace:
 1. **Branching**: Ensure working tree is clean. Operate strictly on `feature/<name>` branches.
 2. **Atomic Development**: Keep changes tightly scoped to the single task at hand.
-3. **Isolated Testing**: Run tests in isolated environments before requesting review.
-4. **Selective Staging**: Only stage verified files. Present staged changes clearly for human sign-off.
-5. **Anti-Bloat Standards**: Prohibit emojis in source code and comments. Keep files modular.
+3. **Persona & Skill Discipline**: Follow `.agents/agents/orchestrator.md` — delegate implementation and read-only reviews to specialist personas (`define_subagent` + `invoke_subagent`) and read bound `.agents/skills/*/SKILL.md` modules before acting.
+4. **Isolated Testing**: Run tests in isolated environments before requesting review (80%+ line and branch coverage).
+5. **Selective Staging**: Only stage verified files explicitly (`git add <file>`, never `git add .`). Present staged changes clearly for human sign-off.
+6. **Memory Synchronization**: Record architectural decisions in `.agents/memory/decisions.md` and current state in `.agents/memory/active-session.md`.
+7. **Anti-Bloat Standards**: Prohibit emojis in source code and comments. Keep files modular (max 600 lines).

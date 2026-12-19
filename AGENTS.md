@@ -33,3 +33,7 @@ When performing any development task in this repository, you MUST follow this se
    - Strictly avoid emojis in source code.
    - Prevent monolithic file accumulation.
    - Keep comments focused strictly on API contracts and non-obvious logic.
+
+7. **Persona & Skill Discipline**:
+   - Follow `.agents/agents/orchestrator.md`: delegate specialized work via `define_subagent` + `invoke_subagent` and load bound `.agents/skills/*/SKILL.md` modules before acting.
+   - Keep `.agents/memory/active-session.md` and `decisions.md` updated before handoff.

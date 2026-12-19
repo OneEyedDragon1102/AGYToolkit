@@ -6,6 +6,7 @@ recommendedWorkspace: share
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: tdd-python, concurrency-auditor, workspace-doctor
 ---
 
 # Python Automation and CV Lead

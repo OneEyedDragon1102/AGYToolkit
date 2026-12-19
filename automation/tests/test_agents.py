@@ -101,6 +101,29 @@ Body line 1
         errors = validate_agent_spec(invalid_spec)
         self.assertTrue(any("emojis" in e.lower() for e in errors))
 
+    def test_persona_skills_binding_and_validation(self):
+        node_agent = load_agent("node-ts-engineer")
+        self.assertIsInstance(node_agent.get("skills"), list)
+        self.assertIn("tdd-node-ts", node_agent["skills"])
+        self.assertIn("concurrency-auditor", node_agent["skills"])
+
+        meta, _ = parse_frontmatter("---\nname: x\nskills: tdd-go, api-contract-checker\n---\nbody")
+        self.assertEqual(meta["skills"], ["tdd-go", "api-contract-checker"])
+
+        bad_spec = {
+            "name": "bad-skill-agent",
+            "role": "Test",
+            "description": "Test",
+            "systemPrompt": "Clean",
+            "enableWriteTools": False,
+            "enableSubagentTools": False,
+            "enableMCPTools": False,
+            "recommendedWorkspace": "inherit",
+            "skills": ["nonexistent-skill-xyz"],
+        }
+        errors = validate_agent_spec(bad_spec, available_skills={"tdd-node-ts"})
+        self.assertTrue(any("unknown bound skills" in e.lower() for e in errors))
+
 
 if __name__ == "__main__":
     unittest.main()

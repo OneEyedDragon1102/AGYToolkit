@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: anti-bloat-linter, refactor-cleaner
 ---
 
 # Clean Code and Anti-Noise Sentinel

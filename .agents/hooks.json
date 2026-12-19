@@ -1,4 +1,12 @@
 {
+  "session-context": {
+    "SessionStart": [
+      {
+        "command": "powershell -ExecutionPolicy Bypass -File ./hooks/session-start.ps1",
+        "timeout": 15
+      }
+    ]
+  },
   "branch-guard": {
     "PreToolUse": [
       {
@@ -51,10 +59,18 @@
       }
     ]
   },
+  "stack-rule-injector": {
+    "PreInvocation": [
+      {
+        "command": "powershell -ExecutionPolicy Bypass -File ./hooks/inject-stack-rules.ps1",
+        "timeout": 15
+      }
+    ]
+  },
   "memory-flusher": {
     "PostToolUse": [
       {
-        "matcher": "write_file|edit_file",
+        "matcher": "write_file|edit_file|read_file",
         "hooks": [
           {
             "command": "powershell -ExecutionPolicy Bypass -File ./hooks/flush-active-memory.ps1",
@@ -74,6 +90,14 @@
             "timeout": 15
           }
         ]
+      }
+    ]
+  },
+  "stop-verification-gate": {
+    "Stop": [
+      {
+        "command": "powershell -ExecutionPolicy Bypass -File ./hooks/stop-gate.ps1",
+        "timeout": 15
       }
     ]
   }

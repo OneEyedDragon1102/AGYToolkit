@@ -68,6 +68,20 @@ class TestScaffolder(unittest.TestCase):
         self.assertIn("31 progressive SDLC skills in .agents/skills/", out)
         self.assertTrue((self.target / "GEMINI.md").exists())
 
+    def test_scaffold_local_exclude_keeps_gitignore_clean(self):
+        (self.target / ".git").mkdir()
+        (self.target / ".gitignore").write_text("target/\n", encoding="utf-8")
+        scaffold_project(
+            target_path=self.target,
+            project_name="clean-app",
+            stack="spring-boot",
+            local_exclude=True,
+        )
+        self.assertEqual((self.target / ".gitignore").read_text(encoding="utf-8"), "target/\n")
+        exclude_text = (self.target / ".git" / "info" / "exclude").read_text(encoding="utf-8")
+        self.assertIn(".agents/", exclude_text)
+        self.assertIn("AGENTS.md", exclude_text)
+
 
 if __name__ == "__main__":
     unittest.main()

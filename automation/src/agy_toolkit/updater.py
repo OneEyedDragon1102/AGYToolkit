@@ -5,6 +5,8 @@ from pathlib import Path
 import shutil
 from typing import Dict, Any, List, Optional
 
+from agy_toolkit.exclusions import ensure_exclusions
+
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent.parent / "templates"
 
 
@@ -42,6 +44,7 @@ def update_project(
     dry_run: bool = False,
     force_rules: bool = False,
     templates_dir: Optional[Path] = None,
+    local_exclude: bool = False,
 ) -> UpdateReport:
     """Non-destructively update an existing downstream AGYToolkit installation."""
     target_dir = Path(target_path).resolve()
@@ -113,6 +116,14 @@ def update_project(
                 shutil.copy2(hook_file, dst_hooks / hook_file.name)
             report.hooks_updated += 1
 
+    # 4b. Sync Scoped Stack Rules
+    src_rules = tmpl_dir / ".agents" / "rules"
+    dst_rules = agents_dir / "rules"
+    if src_rules.exists() and not dry_run:
+        if dst_rules.exists():
+            shutil.rmtree(dst_rules)
+        shutil.copytree(src_rules, dst_rules)
+
     # 5. Strict Memory Pass-Through
     # Memory files (.agents/memory/active-session.md, decisions.md, volatile-bus)
     # are completely untouched to avoid overwriting ongoing context.
@@ -121,11 +132,19 @@ def update_project(
     # 6. Rules Handling
     if force_rules:
         project_name = target_dir.name
+        detected_stack = "generic"
+        existing_gemini = target_dir / "GEMINI.md"
+        if existing_gemini.exists():
+            for line in existing_gemini.read_text(encoding="utf-8").splitlines():
+                if line.startswith("## Primary Tech Stack:"):
+                    detected_stack = line.split(":", 1)[1].strip() or "generic"
+                    break
+
         gemini_tmpl = tmpl_dir / "rules" / "GEMINI.md.template"
         if gemini_tmpl.exists() and not dry_run:
             content = gemini_tmpl.read_text(encoding="utf-8")
             content = content.replace("{{PROJECT_NAME}}", project_name)
-            content = content.replace("{{STACK}}", "generic")
+            content = content.replace("{{STACK}}", detected_stack)
             (target_dir / "GEMINI.md").write_text(content, encoding="utf-8")
 
         agents_tmpl = tmpl_dir / "rules" / "AGENTS.md.template"
@@ -138,25 +157,9 @@ def update_project(
     else:
         report.rules_preserved = True
 
-    # 7. Gitignore Hygiene
-    gitignore_path = target_dir / ".gitignore"
-    if gitignore_path.exists():
-        existing_ignore = gitignore_path.read_text(encoding="utf-8")
-        ignore_entries = [
-            ".agents/memory/active-session.md",
-            ".agents/memory/volatile-bus/*",
-            "!.agents/memory/volatile-bus/.gitignore",
-        ]
-        to_append = []
-        for entry in ignore_entries:
-            if entry not in existing_ignore:
-                to_append.append(entry)
-
-        if to_append and not dry_run:
-            with open(gitignore_path, "a", encoding="utf-8") as f:
-                f.write("\n# AGYToolkit Local Session Memory (Gitignored)\n")
-                for entry in to_append:
-                    f.write(f"{entry}\n")
+    # 7. Gitignore / local exclude hygiene (no-op if .agents/ is already excluded)
+    if not dry_run:
+        ensure_exclusions(target_dir, local_only=local_exclude)
 
     report.success = True
     return report

@@ -6,6 +6,7 @@ recommendedWorkspace: branch
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: true
+skills: ui-component-builder, tdd-node-ts, eli5-architect
 ---
 
 # Frontend and Web UI Specialist

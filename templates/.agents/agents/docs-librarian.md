@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: eli5-architect, adr-architect
 ---
 
 # Documentation and Knowledge Maintainer

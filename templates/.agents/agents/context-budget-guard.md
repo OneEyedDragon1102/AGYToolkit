@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: false
 enableSubagentTools: false
 enableMCPTools: false
+skills: context-budgeter
 ---
 
 # Token and Context Budget Sentinel

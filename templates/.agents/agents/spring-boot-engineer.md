@@ -6,6 +6,7 @@ recommendedWorkspace: branch
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: tdd-spring-boot, spring-service-generator, api-contract-checker, concurrency-auditor
 ---
 
 # Spring Boot Senior Engineer

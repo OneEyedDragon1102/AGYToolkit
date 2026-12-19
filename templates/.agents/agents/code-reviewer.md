@@ -6,6 +6,7 @@ recommendedWorkspace: inherit
 enableWriteTools: false
 enableSubagentTools: false
 enableMCPTools: false
+skills: code-reviewer, concurrency-auditor, anti-bloat-linter
 ---
 
 # Production Code Reviewer

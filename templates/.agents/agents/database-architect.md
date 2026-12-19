@@ -6,6 +6,7 @@ recommendedWorkspace: branch
 enableWriteTools: true
 enableSubagentTools: false
 enableMCPTools: false
+skills: adr-architect, api-contract-checker
 ---
 
 # Database and Persistence Specialist

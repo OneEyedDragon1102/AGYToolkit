@@ -1,18 +1,18 @@
-# Auto-compaction hook for tiered agent memory on PostToolUse
+# Auto-compaction hook for tiered agent memory on PostToolUse (strictly emits {} per protojson contract)
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 $inputJson = [Console]::In.ReadToEnd()
 
 if ([string]::IsNullOrWhiteSpace($inputJson)) {
-    Write-Output '{"decision": "allow"}'
+    Write-Output "{}"
     exit 0
 }
 
 try {
-    # Resolve memory directory relative to hook (.agents/hooks -> .agents/memory)
     $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
     $agentsDir = Split-Path -Parent $scriptDir
+    $repoRoot = Split-Path -Parent $agentsDir
     $memDir = Join-Path $agentsDir "memory"
     $activeSessionPath = Join-Path $memDir "active-session.md"
     $decisionsPath = Join-Path $memDir "decisions.md"
@@ -20,34 +20,57 @@ try {
     $needsCompaction = $false
     if (Test-Path $activeSessionPath) {
         $sessionSize = (Get-Item $activeSessionPath).Length
-        # 85% of 1024 bytes = ~870
         if ($sessionSize -ge 870) {
             $needsCompaction = $true
         }
     }
     if (Test-Path $decisionsPath) {
         $decisionsSize = (Get-Item $decisionsPath).Length
-        # 85% of 3072 bytes = ~2611
         if ($decisionsSize -ge 2611) {
             $needsCompaction = $true
         }
     }
 
     if ($needsCompaction) {
-        $repoRoot = Split-Path -Parent $agentsDir
-        $py = if (Get-Command python -ErrorAction SilentlyContinue) { "python" } elseif (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" } else { $null }
-        if ($py) {
-            $env:PYTHONPATH = "$repoRoot\automation\src;$env:PYTHONPATH"
-            $res = & $py -m agy_toolkit memory auto-compact "$repoRoot" --json 2>$null
-            if ($res) {
-                Write-Output '{"decision": "allow", "advice": "Memory auto-compacted. Consider running /compact in AGY IDE."}'
-                exit 0
+        $cliCmd = Get-Command "agy-toolkit" -ErrorAction SilentlyContinue
+        if ($cliCmd) {
+            & $cliCmd.Source memory auto-compact "$repoRoot" --json 2>$null | Out-Null
+        }
+        else {
+            $candidates = @()
+            if ($env:VIRTUAL_ENV) {
+                $candidates += (Join-Path $env:VIRTUAL_ENV "Scripts\agy-toolkit.exe")
+                $candidates += (Join-Path $env:VIRTUAL_ENV "bin\agy-toolkit")
+            }
+            $candidates += (Join-Path $repoRoot ".venv\Scripts\agy-toolkit.exe")
+            $candidates += (Join-Path $repoRoot ".venv\bin\agy-toolkit")
+
+            $foundExe = $null
+            foreach ($cand in $candidates) {
+                if (Test-Path $cand) {
+                    $foundExe = $cand
+                    break
+                }
+            }
+
+            if ($foundExe) {
+                & $foundExe memory auto-compact "$repoRoot" --json 2>$null | Out-Null
+            }
+            else {
+                $py = if (Get-Command python -ErrorAction SilentlyContinue) { "python" } elseif (Get-Command python3 -ErrorAction SilentlyContinue) { "python3" } else { $null }
+                if ($py) {
+                    $autoSrc = Join-Path $repoRoot "automation\src"
+                    if (Test-Path $autoSrc) {
+                        $env:PYTHONPATH = "$autoSrc;$env:PYTHONPATH"
+                    }
+                    & $py -m agy_toolkit memory auto-compact "$repoRoot" --json 2>$null | Out-Null
+                }
             }
         }
     }
 
-    Write-Output '{"decision": "allow"}'
+    Write-Output "{}"
 }
 catch {
-    Write-Output '{"decision": "allow"}'
+    Write-Output "{}"
 }

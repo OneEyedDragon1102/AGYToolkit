@@ -7,3 +7,4 @@
 - **2026-11-02 [BUS]**: Multi-agent IPC event bus utilizing `.agents/memory/volatile-bus/` with atomic JSON envelopes and TTL expiration pruning.
 - **2026-11-02 [CI]**: Comprehensive 5-job concurrent zero-cost CI pipeline on GitHub Actions across Ubuntu, Windows, and macOS for Python 3.10 and 3.12.
 - **2026-11-02 [PLAN]**: Local master plan (`PLAN.md`) and engineering backlog (`BACKLOG.md`) maintained in repo root and strictly gitignored.
+- **2026-12-09 [GOV]**: Bound skills directly to all 16 persona specs, added file-triggered stack rules (`.agents/rules/stacks/*.md`) activated via `PreInvocation`, and hardened `SessionStart`/`PreToolUse`/`PostToolUse`/`Stop` hooks to strict Antigravity protojson contracts.

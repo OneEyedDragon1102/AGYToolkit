@@ -5,6 +5,7 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from agy_toolkit.exclusions import ensure_exclusions
 from agy_toolkit.scaffolder_stacks import scaffold_stack_template
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent.parent.parent / "templates"
@@ -17,6 +18,7 @@ def scaffold_project(
     mode: str = "feature",
     templates_dir: Optional[Path] = None,
     template: Optional[str] = None,
+    local_exclude: bool = False,
 ) -> Dict[str, Any]:
     """Scaffold AGYToolkit governance and optionally stack code into a downstream directory."""
     tmpl_dir = templates_dir or TEMPLATES_DIR
@@ -65,24 +67,8 @@ def scaffold_project(
         content = content.replace("{{PROJECT_NAME}}", project_name)
         (target_dir / "AGENTS.md").write_text(content, encoding="utf-8")
 
-    # 6. Ensure .gitignore excludes active-session.md, volatile-bus, and knowledge.db
-    gitignore_path = target_dir / ".gitignore"
-    existing_ignore = gitignore_path.read_text(encoding="utf-8") if gitignore_path.exists() else ""
-    ignore_entries = [
-        "\n# AGYToolkit Local Session Memory (Gitignored)",
-        ".agents/memory/active-session.md",
-        ".agents/memory/volatile-bus/*",
-        "!.agents/memory/volatile-bus/.gitignore",
-        ".agents/memory/knowledge.db*",
-    ]
-    to_append = []
-    for entry in ignore_entries:
-        if entry.strip() and entry.strip() not in existing_ignore:
-            to_append.append(entry)
-
-    if to_append:
-        with open(gitignore_path, "a", encoding="utf-8") as f:
-            f.write("\n" + "\n".join(to_append) + "\n")
+    # 6. Ensure local tooling / memory files are excluded cleanly
+    ensure_exclusions(target_dir, local_only=local_exclude)
 
     # 7. Optionally scaffold tech stack template boilerplate
     template_files: List[str] = []
