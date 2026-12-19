@@ -115,15 +115,9 @@ class TestDoctorDiagnostics(unittest.TestCase):
         hooks_dir = agents_dir / "hooks"
         hooks_dir.mkdir(parents=True)
         for h in [
-            "session-start.ps1",
-            "anti-bloat-check.ps1",
-            "enforce-branch-rule.ps1",
-            "plan-approval-gate.ps1",
-            "secret-leak-sentinel.ps1",
-            "inject-stack-rules.ps1",
-            "flush-active-memory.ps1",
-            "auto-compact-memory.ps1",
-            "stop-gate.ps1",
+            "hook_proxy.py",
+            "hook_state.py",
+            "hook_guards.py",
         ]:
             (hooks_dir / h).write_text("# hook", encoding="utf-8")
 

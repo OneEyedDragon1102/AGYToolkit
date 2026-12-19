@@ -7,7 +7,12 @@ MEMORY_IGNORE_ENTRIES: List[str] = [
     ".agents/memory/active-session.md",
     ".agents/memory/volatile-bus/*",
     "!.agents/memory/volatile-bus/.gitignore",
+    "!.agents/memory/volatile-bus/.gitkeep",
     ".agents/memory/knowledge.db*",
+    ".agents/memory/plan-approved.flag",
+    ".agents/memory/governance-state.json",
+    ".agents/memory/.governance.lock",
+    ".agents/memory/.tmp_*.agy",
 ]
 
 LOCAL_ONLY_ENTRIES: List[str] = [
@@ -30,12 +35,17 @@ def _read_exclusion_lines(target_dir: Path) -> List[str]:
     return lines
 
 
+def is_agents_dir_excluded(target_dir: Path) -> bool:
+    """Return True if the entire .agents directory is already excluded from git."""
+    lines = _read_exclusion_lines(target_dir)
+    return any(line in {".agents", ".agents/", ".agents/*", "/.agents", "/.agents/"} for line in lines)
+
+
 def is_memory_excluded(target_dir: Path) -> bool:
     """Return True if AGYToolkit memory files are ignored via .gitignore or .git/info/exclude."""
-    lines = _read_exclusion_lines(target_dir)
-    if any(line in {".agents", ".agents/", ".agents/*", "/.agents", "/.agents/"} for line in lines):
+    if is_agents_dir_excluded(target_dir):
         return True
-    joined = "\n".join(lines)
+    joined = "\n".join(_read_exclusion_lines(target_dir))
     return (
         ".agents/memory/active-session.md" in joined
         and ".agents/memory/volatile-bus/*" in joined
@@ -44,12 +54,21 @@ def is_memory_excluded(target_dir: Path) -> bool:
 
 def ensure_exclusions(target_dir: Path, local_only: bool = False) -> bool:
     """Ensure AGYToolkit files are ignored without dirtying .gitignore if already covered."""
-    if not local_only and is_memory_excluded(target_dir):
+    if not local_only and is_agents_dir_excluded(target_dir):
         return False
 
     if local_only:
-        git_info_dir = target_dir / ".git" / "info"
-        if git_info_dir.parent.exists():
+        git_entry = target_dir / ".git"
+        git_dir = None
+        if git_entry.is_dir():
+            git_dir = git_entry
+        elif git_entry.is_file():
+            raw = git_entry.read_text(encoding="utf-8", errors="ignore").strip()
+            if raw.startswith("gitdir:"):
+                cand = Path(raw.split(":", 1)[1].strip())
+                git_dir = cand if cand.is_absolute() else (target_dir / cand).resolve()
+        if git_dir is not None and git_dir.exists():
+            git_info_dir = git_dir / "info"
             git_info_dir.mkdir(parents=True, exist_ok=True)
             exclude_file = git_info_dir / "exclude"
             existing = exclude_file.read_text(encoding="utf-8", errors="ignore") if exclude_file.exists() else ""

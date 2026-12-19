@@ -29,6 +29,9 @@ This skill guides the implementation of Java 23 and Spring Boot backend componen
    - For repository or controller testing, use `@DataJpaTest` or `@WebMvcTest` with `@AutoConfigureMockMvc`.
    - Never load the entire Spring ApplicationContext (`@SpringBootTest`) for pure unit tests.
 
+5. **Windows Sandbox-First Execution**:
+   - Always invoke `mvn test` inside the sandbox first. If the command fails with `Access is denied`, abort immediately rather than waiting/polling, and rerun only the single `mvn` command with `BypassSandbox: true`.
+
 ## Quality Gate & Verification Checklist
 - [ ] Test written and verified failing prior to production code implementation.
 - [ ] Unit tests run in under 2 seconds without full application context initialization.

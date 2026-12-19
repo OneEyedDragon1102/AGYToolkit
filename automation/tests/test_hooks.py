@@ -248,6 +248,10 @@ class TestPlanApprovalAndLifecycleHooks(unittest.TestCase):
             repo = Path(tmp) / "repo"
             repo.mkdir()
             subprocess.run(["git", "init", "-b", "feature/demo"], cwd=str(repo), check=True, capture_output=True)
+            isolated_hooks = repo / ".agents" / "hooks"
+            isolated_hooks.mkdir(parents=True)
+            (repo / ".agents" / "memory").mkdir(parents=True)
+            shutil.copy2(HOOKS_DIR / "plan-approval-gate.ps1", isolated_hooks / "plan-approval-gate.ps1")
             art_dir = Path(tmp) / "brain"
             art_dir.mkdir()
             (art_dir / "implementation_plan.md").write_text("# Plan", encoding="utf-8")
@@ -263,11 +267,28 @@ class TestPlanApprovalAndLifecycleHooks(unittest.TestCase):
                     "args": {"Path": str(repo / "src" / "app.ts"), "Content": "export const x = 1;"},
                 },
             }
-            res_unapproved = run_powershell_hook("plan-approval-gate.ps1", payload)
+            ps_cmd = shutil.which("powershell") or shutil.which("pwsh")
+            if not ps_cmd:
+                return
+            proc1 = subprocess.run(
+                [ps_cmd, "-ExecutionPolicy", "Bypass", "-File", str(isolated_hooks / "plan-approval-gate.ps1")],
+                input=json.dumps(payload),
+                text=True,
+                capture_output=True,
+                encoding="utf-8",
+            )
+            res_unapproved = json.loads(proc1.stdout.strip())
             self.assertEqual(res_unapproved.get("decision"), "deny")
 
             tx.write_text('{"content":"[Approved] implementation_plan.md"}\n', encoding="utf-8")
-            res_approved = run_powershell_hook("plan-approval-gate.ps1", payload)
+            proc2 = subprocess.run(
+                [ps_cmd, "-ExecutionPolicy", "Bypass", "-File", str(isolated_hooks / "plan-approval-gate.ps1")],
+                input=json.dumps(payload),
+                text=True,
+                capture_output=True,
+                encoding="utf-8",
+            )
+            res_approved = json.loads(proc2.stdout.strip())
             self.assertEqual(res_approved.get("decision"), "allow")
 
     def test_stack_rule_tracking_and_injection(self):

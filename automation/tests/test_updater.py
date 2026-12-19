@@ -58,7 +58,7 @@ class TestUpdater(unittest.TestCase):
         self.assertTrue(report.success)
         self.assertEqual(report.skills_updated, 31)
         self.assertEqual(report.agents_updated, 16)
-        self.assertEqual(report.hooks_updated, 18)
+        self.assertEqual(report.hooks_updated, 21)
         self.assertTrue((self.target / ".agents" / "rules" / "stacks" / "ts-tsx.md").exists())
 
         # Verify restored
@@ -143,6 +143,8 @@ class TestUpdater(unittest.TestCase):
         content = gitignore.read_text(encoding="utf-8")
         self.assertIn(".agents/memory/active-session.md", content)
         self.assertIn(".agents/memory/volatile-bus/*", content)
+        self.assertIn(".agents/memory/plan-approved.flag", content)
+        self.assertIn(".agents/memory/governance-state.json", content)
 
     def test_update_does_not_dirty_gitignore_when_agents_dir_already_ignored(self):
         self._scaffold_target()

@@ -48,9 +48,11 @@ class TestGlobalLinker(unittest.TestCase):
     def test_link_global_with_hooks(self):
         """Verify optional global hooks mounting when include_hooks=True."""
         stats = link_global(mode="copy", dry_run=False, config_dir=self.config_dir, include_hooks=True)
-        self.assertEqual(stats["hooks_linked"], 19)
+        self.assertEqual(stats["hooks_linked"], 22)
         self.assertTrue((self.config_dir / "hooks.json").exists())
-        self.assertTrue((self.config_dir / "hooks" / "stop-gate.ps1").exists())
+        self.assertTrue((self.config_dir / "hooks" / "hook_proxy.py").exists())
+        self.assertTrue((self.config_dir / "hooks" / "hook_state.py").exists())
+        self.assertTrue((self.config_dir / "hooks" / "hook_guards.py").exists())
 
     def test_link_global_symlink_mode(self):
         """Verify symlink mode succeeds or safely falls back to copy on Windows."""

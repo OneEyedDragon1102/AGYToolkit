@@ -43,14 +43,15 @@ Every contributor and agent working in this repository MUST strictly follow thes
 
 To ensure high-signal, enterprise-grade code quality:
 1. **Zero Emojis in Code**: No emojis in source code files, logs, or comments (emojis are permitted only in markdown badges/visual UI summaries).
-2. **No Monolithic Single-File Dumps**: Code must be modularized into appropriate packages, classes, and helper modules.
+2. **No Monolithic Single-File Dumps**: Code must be modularized into appropriate packages, classes, and helper modules (max 600 lines per production file; test files exempted up to 1200 lines).
 3. **No Conversational Comments**: Comments must be concise technical documentation only. Prohibit narrative agent chatter (e.g., "Now we do this...", "Let's make sure that...").
-4. **Plan-Approval Gate**: No code changes without an explicit, approved implementation plan.
+4. **Plan-Approval Gate**: No production code changes without an explicit, approved implementation plan (persisted per branch in `.agents/memory/plan-approved.flag`).
 
 ## Persona, Skill & Rule Execution Protocol
 
-1. **Run Doctor First**: Execute `agy-toolkit doctor` before beginning feature work and resolve any governance failures.
+1. **Run Doctor First**: Execute `agy-toolkit doctor` before beginning feature work (if installed on `PATH`, or install via `pip install -e .`) and resolve any governance failures.
 2. **Persona Delegation (`.agents/agents/orchestrator.md`)**: Register and delegate non-trivial tasks to domain personas via `define_subagent` / `invoke_subagent` (`Workspace: 'branch'` or `'share'` for writers; read-only for reviewers/auditors).
 3. **Load Bound Skills**: Every persona must read its bound `.agents/skills/<skill>/SKILL.md` files before executing TDD, code review, security scans, or git staging.
 4. **File-Triggered Stack Rules**: Apply scoped `.agents/rules/stacks/*.md` rules whenever touching `.ts`/`.tsx`, `.java`, `.py`, `.go`, or infra/script files.
 5. **Memory & PowerShell Hygiene**: Update `.agents/memory/active-session.md` and `decisions.md` before final review. Keep Windows scripts compatible with PowerShell 5.1.
+6. **Sandbox-First Execution Policy**: Attempt every command inside the sandbox first (`BypassSandbox: false`). On Windows, if a task log shows `Access is denied` or `.git/index.lock: Permission denied`, fail fast and do not wait/poll; escalate only the single trusted build or VCS command (`mvn`, `java`, `git add/commit`) with `BypassSandbox: true` after approval and verify immediately.

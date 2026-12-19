@@ -47,6 +47,10 @@ Thumbs.db
 .agents/memory/volatile-bus/*
 !.agents/memory/volatile-bus/.gitkeep
 .agents/memory/knowledge.db*
+.agents/memory/plan-approved.flag
+.agents/memory/governance-state.json
+.agents/memory/.governance.lock
+.agents/memory/.tmp_*.agy
 
 
 # Local Development Plans & Backlogs (Local-only, not committed)

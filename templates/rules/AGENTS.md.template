@@ -12,4 +12,5 @@ When performing development tasks in this workspace:
 4. **Isolated Testing**: Run tests in isolated environments before requesting review (80%+ line and branch coverage).
 5. **Selective Staging**: Only stage verified files explicitly (`git add <file>`, never `git add .`). Present staged changes clearly for human sign-off.
 6. **Memory Synchronization**: Record architectural decisions in `.agents/memory/decisions.md` and current state in `.agents/memory/active-session.md`.
-7. **Anti-Bloat Standards**: Prohibit emojis in source code and comments. Keep files modular (max 600 lines).
+7. **Anti-Bloat Standards**: Prohibit emojis in source code and comments. Keep production files modular (max 600 lines; test files up to 1200 lines).
+8. **Sandbox-First Policy**: Always run commands sandboxed first. Fail fast on Windows `Access is denied` or `.git/index.lock: Permission denied` errors and escalate only the specific trusted build/VCS command with `BypassSandbox: true`.
