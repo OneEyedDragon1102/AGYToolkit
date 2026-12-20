@@ -196,6 +196,17 @@ class TestDoctorDiagnostics(unittest.TestCase):
         mem_local = [r for r in res_local if r.name == "Gitignore Memory Exclusions"][0]
         self.assertEqual(mem_local.status, "PASS")
 
+    def test_doctor_warns_when_no_git_or_gitignore_and_fails_on_unexcluded_git_repo(self):
+        """Verify missing .gitignore/.git yields WARN, while unexcluded git repo yields FAIL."""
+        res_bare = audit_governance(self.target)
+        mem_bare = [r for r in res_bare if r.name == "Gitignore Memory Exclusions"][0]
+        self.assertEqual(mem_bare.status, "WARN")
+
+        (self.target / ".git").mkdir()
+        res_git = audit_governance(self.target)
+        mem_git = [r for r in res_git if r.name == "Gitignore Memory Exclusions"][0]
+        self.assertEqual(mem_git.status, "FAIL")
+
     def test_run_doctor_on_invalid_directory(self):
         """Test run_doctor handles non-existent paths gracefully."""
         bad_path = self.target / "non_existent_subdir"

@@ -359,7 +359,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                 details="AGYToolkit memory/local files are excluded from git",
             )
         )
-    else:
+    elif (target / ".gitignore").exists() or (target / ".git").exists():
         results.append(
             CheckResult(
                 category="Memory",
@@ -367,6 +367,16 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                 status="FAIL",
                 details="Memory files are not excluded in .gitignore or .git/info/exclude",
                 remediation="Add .agents/ to .git/info/exclude or .agents/memory/ exclusions to .gitignore.",
+            )
+        )
+    else:
+        results.append(
+            CheckResult(
+                category="Memory",
+                name="Gitignore Memory Exclusions",
+                status="WARN",
+                details="No .gitignore or .git directory found to verify memory exclusions",
+                remediation="Initialize git and add .agents/memory/ exclusions to .gitignore.",
             )
         )
 
