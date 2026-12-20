@@ -37,3 +37,6 @@ When performing any development task in this repository, you MUST follow this se
 7. **Persona & Skill Discipline**:
    - Follow `.agents/agents/orchestrator.md`: delegate specialized work via `define_subagent` + `invoke_subagent` and load bound `.agents/skills/*/SKILL.md` modules before acting.
    - Keep `.agents/memory/active-session.md` and `decisions.md` updated before handoff.
+
+8. **Sandbox-First Execution Policy**:
+   - Always attempt commands inside the sandbox first (`BypassSandbox: false`). On Windows, fail fast on `Access is denied` or `.git/index.lock: Permission denied` and escalate only the specific trusted build/VCS command with `BypassSandbox: true`.

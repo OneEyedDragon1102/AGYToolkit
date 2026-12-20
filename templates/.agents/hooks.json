@@ -2,58 +2,19 @@
   "session-context": {
     "SessionStart": [
       {
-        "command": "powershell -ExecutionPolicy Bypass -File ./hooks/session-start.ps1",
-        "timeout": 15
+        "command": "python ./hooks/hook_proxy.py SessionStart",
+        "timeout": 10
       }
     ]
   },
-  "branch-guard": {
+  "pre-tool-guard": {
     "PreToolUse": [
       {
-        "matcher": "run_command",
+        "matcher": "run_command|write_file|edit_file",
         "hooks": [
           {
-            "command": "powershell -ExecutionPolicy Bypass -File ./hooks/enforce-branch-rule.ps1",
-            "timeout": 15
-          }
-        ]
-      }
-    ]
-  },
-  "secret-leak-sentinel": {
-    "PreToolUse": [
-      {
-        "matcher": "run_command",
-        "hooks": [
-          {
-            "command": "powershell -ExecutionPolicy Bypass -File ./hooks/secret-leak-sentinel.ps1",
-            "timeout": 15
-          }
-        ]
-      }
-    ]
-  },
-  "anti-bloat-sentinel": {
-    "PreToolUse": [
-      {
-        "matcher": "write_file|edit_file",
-        "hooks": [
-          {
-            "command": "powershell -ExecutionPolicy Bypass -File ./hooks/anti-bloat-check.ps1",
-            "timeout": 15
-          }
-        ]
-      }
-    ]
-  },
-  "plan-approval-gate": {
-    "PreToolUse": [
-      {
-        "matcher": "write_file|edit_file",
-        "hooks": [
-          {
-            "command": "powershell -ExecutionPolicy Bypass -File ./hooks/plan-approval-gate.ps1",
-            "timeout": 15
+            "command": "python ./hooks/hook_proxy.py PreToolUse",
+            "timeout": 10
           }
         ]
       }
@@ -62,32 +23,19 @@
   "stack-rule-injector": {
     "PreInvocation": [
       {
-        "command": "powershell -ExecutionPolicy Bypass -File ./hooks/inject-stack-rules.ps1",
-        "timeout": 15
+        "command": "python ./hooks/hook_proxy.py PreInvocation",
+        "timeout": 10
       }
     ]
   },
-  "memory-flusher": {
-    "PostToolUse": [
-      {
-        "matcher": "write_file|edit_file|read_file",
-        "hooks": [
-          {
-            "command": "powershell -ExecutionPolicy Bypass -File ./hooks/flush-active-memory.ps1",
-            "timeout": 15
-          }
-        ]
-      }
-    ]
-  },
-  "auto-compact-memory": {
+  "post-tool-tracker": {
     "PostToolUse": [
       {
         "matcher": "write_file|edit_file|run_command",
         "hooks": [
           {
-            "command": "powershell -ExecutionPolicy Bypass -File ./hooks/auto-compact-memory.ps1",
-            "timeout": 15
+            "command": "python ./hooks/hook_proxy.py PostToolUse",
+            "timeout": 10
           }
         ]
       }
@@ -96,8 +44,8 @@
   "stop-verification-gate": {
     "Stop": [
       {
-        "command": "powershell -ExecutionPolicy Bypass -File ./hooks/stop-gate.ps1",
-        "timeout": 15
+        "command": "python ./hooks/hook_proxy.py Stop",
+        "timeout": 10
       }
     ]
   }

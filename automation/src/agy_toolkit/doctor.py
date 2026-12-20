@@ -134,18 +134,12 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
             )
         )
 
-    # 3. Check hook scripts
+    # 3. Check hook scripts (deterministic Python hook proxy)
     hooks_dir = target / ".agents" / "hooks"
     expected_hooks = [
-        "session-start.ps1",
-        "anti-bloat-check.ps1",
-        "enforce-branch-rule.ps1",
-        "plan-approval-gate.ps1",
-        "secret-leak-sentinel.ps1",
-        "inject-stack-rules.ps1",
-        "flush-active-memory.ps1",
-        "auto-compact-memory.ps1",
-        "stop-gate.ps1",
+        "hook_proxy.py",
+        "hook_state.py",
+        "hook_guards.py",
     ]
     if hooks_dir.exists():
         found_hooks = [h for h in expected_hooks if (hooks_dir / h).exists()]
@@ -155,7 +149,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                     category="Governance",
                     name="Lifecycle Hook Scripts",
                     status="PASS",
-                    details=f"All {len(expected_hooks)} core scripts present",
+                    details=f"All {len(expected_hooks)} core hook proxy modules present",
                 )
             )
         else:
@@ -166,7 +160,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                     name="Lifecycle Hook Scripts",
                     status="FAIL",
                     details=f"Missing scripts: {', '.join(missing)}",
-                    remediation="Re-run 'agy-toolkit update' to restore hook scripts.",
+                    remediation="Re-run 'agy-toolkit update' to restore hook proxy scripts.",
                 )
             )
     else:
@@ -365,7 +359,7 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                 details="AGYToolkit memory/local files are excluded from git",
             )
         )
-    elif (target / ".gitignore").exists():
+    elif (target / ".gitignore").exists() or (target / ".git").exists():
         results.append(
             CheckResult(
                 category="Memory",
@@ -373,6 +367,16 @@ def audit_governance(target_path: Path) -> List[CheckResult]:
                 status="FAIL",
                 details="Memory files are not excluded in .gitignore or .git/info/exclude",
                 remediation="Add .agents/ to .git/info/exclude or .agents/memory/ exclusions to .gitignore.",
+            )
+        )
+    else:
+        results.append(
+            CheckResult(
+                category="Memory",
+                name="Gitignore Memory Exclusions",
+                status="WARN",
+                details="No .gitignore or .git directory found to verify memory exclusions",
+                remediation="Initialize git and add .agents/memory/ exclusions to .gitignore.",
             )
         )
 

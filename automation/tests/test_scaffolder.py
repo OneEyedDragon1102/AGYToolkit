@@ -52,10 +52,12 @@ class TestScaffolder(unittest.TestCase):
         self.assertIn("clash-of-clans-bot", gemini_rules)
         self.assertIn("node-ts", gemini_rules)
 
-        # Verify gitignore ignores active-session.md
+        # Verify gitignore ignores active-session.md and hook proxy state
         gitignore = (self.target / ".gitignore").read_text(encoding="utf-8")
         self.assertIn(".agents/memory/active-session.md", gitignore)
         self.assertIn(".agents/memory/volatile-bus/*", gitignore)
+        self.assertIn(".agents/memory/plan-approved.flag", gitignore)
+        self.assertIn(".agents/memory/governance-state.json", gitignore)
 
     def test_cli_init_command(self):
         f = io.StringIO()

@@ -115,15 +115,9 @@ class TestDoctorDiagnostics(unittest.TestCase):
         hooks_dir = agents_dir / "hooks"
         hooks_dir.mkdir(parents=True)
         for h in [
-            "session-start.ps1",
-            "anti-bloat-check.ps1",
-            "enforce-branch-rule.ps1",
-            "plan-approval-gate.ps1",
-            "secret-leak-sentinel.ps1",
-            "inject-stack-rules.ps1",
-            "flush-active-memory.ps1",
-            "auto-compact-memory.ps1",
-            "stop-gate.ps1",
+            "hook_proxy.py",
+            "hook_state.py",
+            "hook_guards.py",
         ]:
             (hooks_dir / h).write_text("# hook", encoding="utf-8")
 
@@ -201,6 +195,17 @@ class TestDoctorDiagnostics(unittest.TestCase):
         res_local = audit_governance(self.target)
         mem_local = [r for r in res_local if r.name == "Gitignore Memory Exclusions"][0]
         self.assertEqual(mem_local.status, "PASS")
+
+    def test_doctor_warns_when_no_git_or_gitignore_and_fails_on_unexcluded_git_repo(self):
+        """Verify missing .gitignore/.git yields WARN, while unexcluded git repo yields FAIL."""
+        res_bare = audit_governance(self.target)
+        mem_bare = [r for r in res_bare if r.name == "Gitignore Memory Exclusions"][0]
+        self.assertEqual(mem_bare.status, "WARN")
+
+        (self.target / ".git").mkdir()
+        res_git = audit_governance(self.target)
+        mem_git = [r for r in res_git if r.name == "Gitignore Memory Exclusions"][0]
+        self.assertEqual(mem_git.status, "FAIL")
 
     def test_run_doctor_on_invalid_directory(self):
         """Test run_doctor handles non-existent paths gracefully."""
